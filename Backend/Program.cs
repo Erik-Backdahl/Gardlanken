@@ -1,0 +1,87 @@
+using DotNetEnv;
+using Microsoft.EntityFrameworkCore;
+using Maaker.Data;
+using Scalar.AspNetCore;
+
+namespace Maaker
+{
+    class Program
+    {
+        static async Task Main(string[] args)
+        {
+            var currentDir = Directory.GetCurrentDirectory();
+            var parentDir = Directory.GetParent(currentDir)!.FullName;
+            var envPath = Path.Combine(parentDir, ".env");
+
+            if (File.Exists(envPath))
+            {
+                Env.Load(envPath);
+            }
+
+            var password = Environment.GetEnvironmentVariable("SA_PASSWORD")
+                ?? throw new Exception("SA_PASSWORD missing");
+
+            var server = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Docker"
+                ? "backend-db"
+                : "localhost";
+
+            var connectionString = $"Server={server},1433;Database=MaakerDb;User Id=sa;Password={password};TrustServerCertificate=True;";
+
+            var builder = WebApplication.CreateBuilder(args);
+            builder.Services.AddDbContext<MaakerDbContext>(options =>
+            {
+                options.UseSqlServer(connectionString);
+            });
+
+            var app = builder.Build();
+
+            // Retry migration Makes sure that the db has time to start
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<MaakerDbContext>();
+
+                int retries = 0;
+                while (retries < 30)
+                {
+                    try
+                    {
+                        db.Database.Migrate();
+                        break;
+                    }
+                    catch
+                    {
+                        retries++;
+                        if (retries >= 30)
+                            throw;
+
+                        Console.WriteLine($"Database not ready... retry {retries}/30");
+                        await Task.Delay(1000);
+                    }
+                }
+            }
+
+            // Configure middleware
+            if (app.Environment.IsDevelopment())
+            {
+                app.MapOpenApi();
+                app.MapScalarApiReference();
+            }
+
+            app.UseHttpsRedirection();
+
+            app.Use(async (httpContext, next) =>
+            {
+                Console.WriteLine("///////////////////////////////////////////////////////");
+                Console.WriteLine("PATH: " + httpContext.Request.Path);
+                Console.WriteLine("connected \t\t" + DateTime.Now + "\t");
+                await next();
+            });
+
+            AuthenticationMapping.ConfigureEndpoints(app);
+            MessagingMapping.ConfigureEndpoints(app);
+
+            // Run ONCE at the end
+            app.Run();
+        }
+    }
+}
