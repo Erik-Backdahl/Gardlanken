@@ -1,17 +1,16 @@
-version: "3.9"
-
 services:
   backend-db:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    ports:
-      - "1433:1433"
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    env_file: .env
     environment:
       ACCEPT_EULA: "Y"
-      SA_PASSWORD: "YourStrong!Passw0rd"
-    volumes:
-      - sql_data:/var/opt/mssql
+    ports:
+      - "1433:1433"
 
-volumes:
-  sql_data:
+  api:
+    build: ./Backend    
+    env_file: .env
+    depends_on:
+      - backend-db
+    ports:
+      - "5000:5000"
