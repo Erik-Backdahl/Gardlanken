@@ -12,7 +12,7 @@ stages:
 
 docker-build:
   stage: build
-  image: docker:24
+  image: docker:29
   variables:
     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
   before_script:
