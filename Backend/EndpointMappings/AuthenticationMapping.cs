@@ -1,4 +1,6 @@
 using Maaker.Data;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Google;
 
 public class AuthenticationMapping
 {
@@ -9,5 +11,15 @@ public class AuthenticationMapping
         {
             return await Authentication.CreateNewUser(httpContext, dbContext);
         });
+
+
+
+        app.MapGet("/login", async (HttpContext context) =>
+        {
+            await context.ChallengeAsync(GoogleDefaults.AuthenticationScheme,
+                new AuthenticationProperties { RedirectUri = "/" });
+        });
+
+
     }
 }

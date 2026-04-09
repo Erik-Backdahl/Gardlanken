@@ -1,6 +1,8 @@
 using DotNetEnv;
-using Microsoft.EntityFrameworkCore;
 using Maaker.Data;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
 namespace Maaker
@@ -31,6 +33,23 @@ namespace Maaker
             builder.Services.AddDbContext<MaakerDbContext>(options =>
             {
                 options.UseSqlServer(connectionString);
+            });
+
+            builder.Services.AddAuthentication(options =>
+            {
+                options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = GoogleDefaults.AuthenticationScheme;
+            })
+            .AddCookie(options =>
+            {
+                options.Cookie.SameSite = SameSiteMode.None;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            })
+            .AddGoogle(googleOptions =>
+            {
+                googleOptions.ClientId = builder.Configuration["Authentication:Google:ClientId"];
+                googleOptions.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+                googleOptions.SaveTokens = true;
             });
 
             var app = builder.Build();
@@ -68,6 +87,11 @@ namespace Maaker
             }
 
             app.UseHttpsRedirection();
+
+            app.UseRouting();
+
+            app.UseAuthentication();
+
 
             app.Use(async (httpContext, next) =>
             {
