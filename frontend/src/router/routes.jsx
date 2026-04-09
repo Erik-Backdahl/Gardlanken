@@ -21,7 +21,7 @@ const routes = createBrowserRouter([
         element: <PageHome />,
       },
       {
-        path: "about-us",
+        path: "om-oss",
         element: <PageAboutUs />,
       },
       {
