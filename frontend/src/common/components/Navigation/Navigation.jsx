@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import Button from "../Button/Button";
 
 export default function Navigation() {
   // const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -8,13 +9,19 @@ export default function Navigation() {
       <nav>
         <ul>
           <li>
-            <NavLink to="/">Hem</NavLink>
+            <NavLink to="/">
+              <Button>Hem</Button>
+            </NavLink>
           </li>
           <li>
-            <NavLink exact to="login">Logga in</NavLink>
+            <NavLink to="login">
+              <Button>Logga in</Button>
+            </NavLink>
           </li>
           <li>
-            <NavLink exact to="about-us">Om oss</NavLink>
+            <NavLink to="om-oss">
+              <Button>Om oss</Button>
+            </NavLink>
           </li>
         </ul>
       </nav>
