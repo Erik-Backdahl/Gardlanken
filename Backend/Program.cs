@@ -52,8 +52,21 @@ namespace Maaker
                 googleOptions.SaveTokens = true;
             });
 
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("ReactAppCors", policy =>
+                {
+                    policy.WithOrigins("http://localhost:5173")
+                        .AllowAnyMethod()
+                        .AllowAnyHeader()
+                        .AllowCredentials();
+                });
+            });
+
+
             var app = builder.Build();
 
+            app.UseCors("ReactAppCors");
             // Retry migration Makes sure that the db has time to start
             using (var scope = app.Services.CreateScope())
             {
