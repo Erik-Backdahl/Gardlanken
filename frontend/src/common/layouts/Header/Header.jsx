@@ -1,18 +1,47 @@
 import Navigation from "@/common/components/Navigation/Navigation";
+import NavigationMenu from "@/common/components/Navigation/NavigationMenu";
 import Button from "@/common/components/Button/Button.jsx";
 import Icon from "@/common/components/Icon/Icon.jsx";
+import {X,Menu} from "lucide-react";
+import { useState } from "react";
+import styled from "styled-components";
+import useWindowSize from "@/common/hooks/useWindowSize";
 
 // Placehold path. Update when we get the actual logo.
-import pathToLogo from "@/assets/images/hero.png";
+import pathToLogo from "../../../assets/images/hero.png";
 
+
+const HeaderBar = styled.header`
+  height: 56px;
+  background: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+`;
 
 export default function Header() {
+  const [isShown, setIsShown] = useState(false);
+  const toggleMobileMenu = () => { setIsShown(!isShown);
+  };
+  const size = useWindowSize();
+
   return (
     <>
-      <header>
-        <Icon size={100} scr={pathToLogo} alt="Logo" />
-        <Navigation />
-      </header>
+      <HeaderBar>
+        <Icon scr={pathToLogo} alt="Logo" />
+        {size.width > 600 && <Navigation />}
+        {size.width <= 600 && (
+        <Button onClick={toggleMobileMenu}>
+          {isShown && (
+            <X size= {24} />
+          )}
+          {!isShown && (
+            <Menu size= {24} />
+          )}
+        </Button>
+        )}
+      </HeaderBar>
+      {isShown && <NavigationMenu />}
     </>
   );
 }

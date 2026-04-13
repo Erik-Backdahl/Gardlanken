@@ -3,17 +3,37 @@
   Feel free to modify if needed.
 */
 :root {
+  /*Used for editing font sizes*/
   --font-size-s: 14px;
   --font-size-m: 16px;
   --font-size-l: 20px;
   --font-size-xl: 24px;
 
+  /*Used for editing font thickness */
   --font-weight-light: 200;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-bold: 600;
 
+  /*Used for border radius*/
   --border-radius-button: 100px;
 
+  /*Used as values for the following CSS properties: gap, padding, and margin*/
+  --box-spacing-xs: 0.25rem;
+  --box-spacing-s:  0.5rem;
+  --box-spacing-m:  1rem;
+  --box-spacing-l:  2rem;
+  --box-spacing-xl: 4rem;
+  --box-spacing-xxl: 8rem;
+
+  /*Used for colouring everything*/
   --color-primary: #bf4f74;
+  --color-secondary: rgb(34, 34, 180);
+  --color-tertiary: gold;
+  --color-accent: rgb(222, 16, 119);
+  --color-white: white;
+  --color-black: black;
+
+  /*Used for useWindowSize hook, maybe, haven't tested it.*/
+  --screen-width-desktop: 600px;
 }

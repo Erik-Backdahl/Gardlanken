@@ -3,45 +3,50 @@ import PathToLogo from "@/assets/images/hero.png";
 import FormEmail from "@/common/components/Forms/FormEmail";
 import FormInputEmail from "@/common/components/Forms/FormInputEmail";
 import Container from "../Container/Container";
+import ListEmpty from "@/common/components/List/ListEmpty";
 
 export default function Footer() {
   return (
     <>
       <footer>
-        <Icon size={100} src={PathToLogo} alt="Logo" />
-        <Container>
+        <Container align="center" style={{background: "orange"}}>
+          <Icon src={PathToLogo} alt="Logo" />
+        </Container>
+        <Container align="center">
           <h2>Prenumerera på vårt nyhetsbrev!</h2>
           <p>
             Registrera dig för vårt nyhetsbrev för att hålla dig uppdaterad om det senaste gällande REKO-ringar.
-          </p>
+          </p><br />
           <FormEmail>
             <FormInputEmail placeholder={"Skriv ditt e-postadress här."}/>
           </FormEmail>
-          <p>
+          <br/><p>
             När du registrerar dig för detta byhetsbrev godkänner du våra <u>köpvillkor</u> och <u>integritetspolicy</u>.
           </p>
         </Container>
-        <Container>
+        <Container align="center" style={{background: "orange"}}>
           <h2>Handla lokalt</h2>
-          <ul>
+          <ListEmpty>
             <li>Om oss</li>
             <li>Nyheter</li>
             <li>Kontakt</li>
             <li>FAQ</li>
-          </ul>
-          <ul>
+          </ListEmpty>
+          <br/>
+          <ListEmpty>
             <li>Hur det fungerar</li>
             <li>Produkter</li>
             <li>REKO-ringar</li>
             <li>Producenter</li>
-          </ul>
+          </ListEmpty>
+          <br/>
           <h2>För producenter</h2>
-          <ul>
+          <ListEmpty>
             <li>Bli producent</li>
             <li>Villkor</li>
-          </ul>
+          </ListEmpty>
         </Container>
-        <Container>
+        <Container align="center" >
           <p>
             &copy; 2026 Maaker. Alla rättigheter förbehållna. | <u>Integritetspolicy</u> | <u>Villkor</u>
           </p>
