@@ -7,7 +7,7 @@ public class Review
     public Guid ProducerGuid { get; set; }
     public required Producer TargetNavigation { get; set; }
     public Guid OriginGuid { get; set; }
-    public required Customer OriginNavigation { get; set; }
+    public required User OriginNavigation { get; set; }
     public int Rating { get; set; }
     [MaxLength(1000)]
     public string Content { get; set; } = null!;
