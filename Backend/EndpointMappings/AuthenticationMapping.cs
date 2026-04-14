@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Maaker.Data;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Google;
@@ -18,8 +19,25 @@ public class AuthenticationMapping
         {
             await context.ChallengeAsync(GoogleDefaults.AuthenticationScheme,
                 new AuthenticationProperties { RedirectUri = "/" });
-        });
 
+
+        });
+        app.MapGet("/testAccess", (HttpContext context) =>
+        {
+            if (!context.User.Identity?.IsAuthenticated ?? true)
+                return Results.Unauthorized();
+
+            var userId = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var email = context.User.FindFirst(ClaimTypes.Email)?.Value;
+            var name = context.User.FindFirst(ClaimTypes.Name)?.Value;
+
+            return Results.Ok(new
+            {
+                userId,
+                email,
+                name
+            });
+        });
 
     }
 }
