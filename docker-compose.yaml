@@ -3,10 +3,9 @@ services:
     image: mcr.microsoft.com/mssql/server:2025-latest
     environment:
       ACCEPT_EULA: "Y"
-      SA_PASSWORD: ${SA_PASSWORD}
+      SA_PASSWORD: "${SA_PASSWORD}"
     ports:
       - "1433:1433"
-
   api:
     build: ./Backend
     depends_on:
@@ -17,3 +16,9 @@ services:
       - SA_PASSWORD="${SA_PASSWORD}"
       - Authentication__Google__ClientId="${Authentication__Google__ClientId}"
       - Authentication__Google__ClientSecret="${Authentication__Google__ClientSecret}"
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
