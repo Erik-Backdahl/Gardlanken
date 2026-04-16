@@ -1,3 +1,7 @@
+using Azure.Core;
+using Azure.Messaging;
+using Backend.Repositories;
+using Backend.Repositories.IRepositories;
 using DotNetEnv;
 using Maaker.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -30,6 +34,23 @@ namespace Maaker
             var connectionString = $"Server={server},1433;Database=MaakerDb;User Id=sa;Password={password};TrustServerCertificate=True;";
 
             var builder = WebApplication.CreateBuilder(args);
+
+            builder.Services.AddHttpClient("JsonPlaceHolder", clientOptions =>
+            {
+                clientOptions.BaseAddress = new Uri("http://localhost:5173");
+            });
+
+            builder.Services.AddCors(options =>
+           {
+               options.AddPolicy("ReactAppCors", policy =>
+               {
+                   policy.WithOrigins("http://localhost:5173")
+                       .AllowAnyMethod()
+                       .AllowAnyHeader()
+                       .AllowCredentials();
+               });
+           });
+
             builder.Services.AddDbContext<MaakerDbContext>(options =>
             {
                 options.UseSqlServer(connectionString);
@@ -52,16 +73,11 @@ namespace Maaker
                 googleOptions.SaveTokens = true;
             });
 
-            builder.Services.AddCors(options =>
-            {
-                options.AddPolicy("ReactAppCors", policy =>
-                {
-                    policy.WithOrigins("http://localhost:5173")
-                        .AllowAnyMethod()
-                        .AllowAnyHeader()
-                        .AllowCredentials();
-                });
-            });
+
+
+            // Register services
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<IUserService, UserService>();
 
 
             var app = builder.Build();
@@ -116,6 +132,7 @@ namespace Maaker
 
             AuthenticationMapping.ConfigureEndpoints(app);
             MessagingMapping.ConfigureEndpoints(app);
+            UserMapping.ConfigureEndpoints(app);
 
             // Run ONCE at the end
             app.Run();
