@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Backend.Migrations
 {
     [DbContext(typeof(MaakerDbContext))]
-    [Migration("20260331145127_Init")]
+    [Migration("20260415134519_Init")]
     partial class Init
     {
         /// <inheritdoc />
@@ -43,22 +43,28 @@ namespace Backend.Migrations
                     b.ToTable("Categories");
                 });
 
-            modelBuilder.Entity("CustomerRekoRing", b =>
+            modelBuilder.Entity("FollowPlaceOfBusiness", b =>
                 {
-                    b.Property<Guid>("AdminsEntityGuid")
+                    b.Property<Guid>("FollowGuid")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("RekoRingEntityGuid")
+                    b.Property<Guid>("FollowedId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.HasKey("AdminsEntityGuid", "RekoRingEntityGuid");
+                    b.Property<Guid>("OriginGuid")
+                        .HasColumnType("uniqueidentifier");
 
-                    b.HasIndex("RekoRingEntityGuid");
+                    b.HasKey("FollowGuid");
 
-                    b.ToTable("CustomerRekoRing");
+                    b.HasIndex("FollowedId");
+
+                    b.HasIndex("OriginGuid");
+
+                    b.ToTable("FollowPlaceOfBusiness");
                 });
 
-            modelBuilder.Entity("Follow", b =>
+            modelBuilder.Entity("FollowProducer", b =>
                 {
                     b.Property<Guid>("FollowGuid")
                         .ValueGeneratedOnAdd()
@@ -79,23 +85,6 @@ namespace Backend.Migrations
                     b.ToTable("Follows");
                 });
 
-            modelBuilder.Entity("FollowableEntity", b =>
-                {
-                    b.Property<Guid>("EntityGuid")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Address")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.HasKey("EntityGuid");
-
-                    b.ToTable("FollowableEntities", (string)null);
-
-                    b.UseTptMappingStrategy();
-                });
-
             modelBuilder.Entity("MapElement", b =>
                 {
                     b.Property<Guid>("MapElementGuid")
@@ -108,6 +97,43 @@ namespace Backend.Migrations
                     b.HasKey("MapElementGuid");
 
                     b.ToTable("MapElements");
+                });
+
+            modelBuilder.Entity("PlaceOfBusiness", b =>
+                {
+                    b.Property<Guid>("BusinessGuid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Address")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("MapElementGuid")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("BusinessGuid");
+
+                    b.HasIndex("MapElementGuid")
+                        .IsUnique();
+
+                    b.ToTable("PlaceOfBusinesses", (string)null);
+
+                    b.UseTptMappingStrategy();
+                });
+
+            modelBuilder.Entity("ProducerRekoRing", b =>
+                {
+                    b.Property<Guid>("ProducersUserGuid")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RekoRing1BusinessGuid")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("ProducersUserGuid", "RekoRing1BusinessGuid");
+
+                    b.HasIndex("RekoRing1BusinessGuid");
+
+                    b.ToTable("RekoRingProducers", (string)null);
                 });
 
             modelBuilder.Entity("Product", b =>
@@ -134,8 +160,7 @@ namespace Backend.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("PriceSek")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)");
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -151,19 +176,19 @@ namespace Backend.Migrations
                     b.ToTable("Products");
                 });
 
-            modelBuilder.Entity("RekoRingProducer", b =>
+            modelBuilder.Entity("RekoRingUser", b =>
                 {
-                    b.Property<Guid>("ProducerEntityGuid")
+                    b.Property<Guid>("AdminsUserGuid")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("RekoRingEntityGuid")
+                    b.Property<Guid>("RekoRingBusinessGuid")
                         .HasColumnType("uniqueidentifier");
 
-                    b.HasKey("ProducerEntityGuid", "RekoRingEntityGuid");
+                    b.HasKey("AdminsUserGuid", "RekoRingBusinessGuid");
 
-                    b.HasIndex("RekoRingEntityGuid");
+                    b.HasIndex("RekoRingBusinessGuid");
 
-                    b.ToTable("RekoRingProducer");
+                    b.ToTable("RekoRingAdmins", (string)null);
                 });
 
             modelBuilder.Entity("Review", b =>
@@ -198,12 +223,23 @@ namespace Backend.Migrations
                     b.ToTable("Reviews");
                 });
 
-            modelBuilder.Entity("Customer", b =>
+            modelBuilder.Entity("User", b =>
                 {
-                    b.HasBaseType("FollowableEntity");
+                    b.Property<Guid>("UserGuid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("DateCreated")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("EmailAddress")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -215,28 +251,18 @@ namespace Backend.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.ToTable("Customers", (string)null);
-                });
+                    b.Property<string>("SubjectId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
 
-            modelBuilder.Entity("PlaceOfBusiness", b =>
-                {
-                    b.HasBaseType("FollowableEntity");
+                    b.HasKey("UserGuid");
 
-                    b.Property<Guid>("MapElementGuid")
-                        .HasColumnType("uniqueidentifier");
+                    b.HasIndex("SubjectId")
+                        .IsUnique();
 
-                    b.HasIndex("MapElementGuid")
-                        .IsUnique()
-                        .HasFilter("[MapElementGuid] IS NOT NULL");
+                    b.ToTable("Users", (string)null);
 
-                    b.ToTable("PlaceOfBusinesses", (string)null);
-                });
-
-            modelBuilder.Entity("Producer", b =>
-                {
-                    b.HasBaseType("Customer");
-
-                    b.ToTable("Producers", (string)null);
+                    b.UseTptMappingStrategy();
                 });
 
             modelBuilder.Entity("RekoRing", b =>
@@ -252,30 +278,41 @@ namespace Backend.Migrations
                     b.ToTable("RekoRings", (string)null);
                 });
 
-            modelBuilder.Entity("CustomerRekoRing", b =>
+            modelBuilder.Entity("Producer", b =>
                 {
-                    b.HasOne("Customer", null)
-                        .WithMany()
-                        .HasForeignKey("AdminsEntityGuid")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                    b.HasBaseType("User");
 
-                    b.HasOne("RekoRing", null)
-                        .WithMany()
-                        .HasForeignKey("RekoRingEntityGuid")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                    b.ToTable("Producers", (string)null);
                 });
 
-            modelBuilder.Entity("Follow", b =>
+            modelBuilder.Entity("FollowPlaceOfBusiness", b =>
                 {
-                    b.HasOne("FollowableEntity", "FollowedNavigation")
+                    b.HasOne("PlaceOfBusiness", "FollowedNavigation")
+                        .WithMany()
+                        .HasForeignKey("FollowedId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("User", "OriginNavigation")
+                        .WithMany()
+                        .HasForeignKey("OriginGuid")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FollowedNavigation");
+
+                    b.Navigation("OriginNavigation");
+                });
+
+            modelBuilder.Entity("FollowProducer", b =>
+                {
+                    b.HasOne("User", "FollowedNavigation")
                         .WithMany("Followers")
                         .HasForeignKey("FollowedId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("FollowableEntity", "OriginNavigation")
+                    b.HasOne("User", "OriginNavigation")
                         .WithMany("Following")
                         .HasForeignKey("OriginGuid")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -286,31 +323,6 @@ namespace Backend.Migrations
                     b.Navigation("OriginNavigation");
                 });
 
-            modelBuilder.Entity("FollowableEntity", b =>
-                {
-                    b.OwnsOne("Coordinate", "Coordinates", b1 =>
-                        {
-                            b1.Property<Guid>("FollowableEntityEntityGuid")
-                                .HasColumnType("uniqueidentifier");
-
-                            b1.Property<double>("Latitude")
-                                .HasColumnType("float");
-
-                            b1.Property<double>("Longitude")
-                                .HasColumnType("float");
-
-                            b1.HasKey("FollowableEntityEntityGuid");
-
-                            b1.ToTable("FollowableEntities");
-
-                            b1.WithOwner()
-                                .HasForeignKey("FollowableEntityEntityGuid");
-                        });
-
-                    b.Navigation("Coordinates")
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("MapElement", b =>
                 {
                     b.OwnsOne("Coordinate", "Location", b1 =>
@@ -319,10 +331,12 @@ namespace Backend.Migrations
                                 .HasColumnType("uniqueidentifier");
 
                             b1.Property<double>("Latitude")
-                                .HasColumnType("float");
+                                .HasColumnType("float")
+                                .HasColumnName("Coordinates_Latitude");
 
                             b1.Property<double>("Longitude")
-                                .HasColumnType("float");
+                                .HasColumnType("float")
+                                .HasColumnName("Coordinates_Longitude");
 
                             b1.HasKey("MapElementGuid");
 
@@ -333,6 +347,56 @@ namespace Backend.Migrations
                         });
 
                     b.Navigation("Location")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PlaceOfBusiness", b =>
+                {
+                    b.HasOne("MapElement", "MapElementNavigation")
+                        .WithOne("PlaceOfBusinessNavigation")
+                        .HasForeignKey("PlaceOfBusiness", "MapElementGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Coordinate", "Coordinates", b1 =>
+                        {
+                            b1.Property<Guid>("PlaceOfBusinessBusinessGuid")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("float")
+                                .HasColumnName("Coordinates_Latitude");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("float")
+                                .HasColumnName("Coordinates_Longitude");
+
+                            b1.HasKey("PlaceOfBusinessBusinessGuid");
+
+                            b1.ToTable("PlaceOfBusinesses");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PlaceOfBusinessBusinessGuid");
+                        });
+
+                    b.Navigation("Coordinates")
+                        .IsRequired();
+
+                    b.Navigation("MapElementNavigation");
+                });
+
+            modelBuilder.Entity("ProducerRekoRing", b =>
+                {
+                    b.HasOne("Producer", null)
+                        .WithMany()
+                        .HasForeignKey("ProducersUserGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RekoRing", null)
+                        .WithMany()
+                        .HasForeignKey("RekoRing1BusinessGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -355,24 +419,24 @@ namespace Backend.Migrations
                     b.Navigation("Owner");
                 });
 
-            modelBuilder.Entity("RekoRingProducer", b =>
+            modelBuilder.Entity("RekoRingUser", b =>
                 {
-                    b.HasOne("Producer", null)
+                    b.HasOne("User", null)
                         .WithMany()
-                        .HasForeignKey("ProducerEntityGuid")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasForeignKey("AdminsUserGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("RekoRing", null)
                         .WithMany()
-                        .HasForeignKey("RekoRingEntityGuid")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasForeignKey("RekoRingBusinessGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
             modelBuilder.Entity("Review", b =>
                 {
-                    b.HasOne("Customer", "OriginNavigation")
+                    b.HasOne("User", "OriginNavigation")
                         .WithMany("CreatedReviews")
                         .HasForeignKey("OriginGuid")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -389,38 +453,34 @@ namespace Backend.Migrations
                     b.Navigation("TargetNavigation");
                 });
 
-            modelBuilder.Entity("Customer", b =>
+            modelBuilder.Entity("User", b =>
                 {
-                    b.HasOne("FollowableEntity", null)
-                        .WithOne()
-                        .HasForeignKey("Customer", "EntityGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                    b.OwnsOne("OptionalUserParameters", "OptionalUserParameters", b1 =>
+                        {
+                            b1.Property<Guid>("UserGuid")
+                                .HasColumnType("uniqueidentifier");
 
-            modelBuilder.Entity("PlaceOfBusiness", b =>
-                {
-                    b.HasOne("FollowableEntity", null)
-                        .WithOne()
-                        .HasForeignKey("PlaceOfBusiness", "EntityGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                            b1.PrimitiveCollection<string>("Address")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("Addresses");
 
-                    b.HasOne("MapElement", "MapElementNavigation")
-                        .WithOne("PlaceOfBusinessNavigation")
-                        .HasForeignKey("PlaceOfBusiness", "MapElementGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                            b1.PrimitiveCollection<string>("ContactEmail")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("ContactEmails");
 
-                    b.Navigation("MapElementNavigation");
-                });
+                            b1.PrimitiveCollection<string>("PhoneNumber")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("PhoneNumbers");
 
-            modelBuilder.Entity("Producer", b =>
-                {
-                    b.HasOne("Customer", null)
-                        .WithOne()
-                        .HasForeignKey("Producer", "EntityGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
+                            b1.HasKey("UserGuid");
+
+                            b1.ToTable("Users");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserGuid");
+                        });
+
+                    b.Navigation("OptionalUserParameters")
                         .IsRequired();
                 });
 
@@ -428,7 +488,16 @@ namespace Backend.Migrations
                 {
                     b.HasOne("PlaceOfBusiness", null)
                         .WithOne()
-                        .HasForeignKey("RekoRing", "EntityGuid")
+                        .HasForeignKey("RekoRing", "BusinessGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Producer", b =>
+                {
+                    b.HasOne("User", null)
+                        .WithOne()
+                        .HasForeignKey("Producer", "UserGuid")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -438,22 +507,19 @@ namespace Backend.Migrations
                     b.Navigation("Products");
                 });
 
-            modelBuilder.Entity("FollowableEntity", b =>
-                {
-                    b.Navigation("Followers");
-
-                    b.Navigation("Following");
-                });
-
             modelBuilder.Entity("MapElement", b =>
                 {
                     b.Navigation("PlaceOfBusinessNavigation")
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Customer", b =>
+            modelBuilder.Entity("User", b =>
                 {
                     b.Navigation("CreatedReviews");
+
+                    b.Navigation("Followers");
+
+                    b.Navigation("Following");
                 });
 
             modelBuilder.Entity("Producer", b =>
