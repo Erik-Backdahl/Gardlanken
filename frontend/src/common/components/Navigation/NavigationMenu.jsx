@@ -26,7 +26,7 @@ export default function NavigationMenu() {
           </NavLink>
         </li>
         <li>
-          <NavLink to="login">
+          <NavLink to="auth/logga-in">
             <Button>Logga in</Button>
           </NavLink>
         </li>
