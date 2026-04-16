@@ -1,16 +1,19 @@
 services:
   backend-db:
     image: mcr.microsoft.com/mssql/server:2025-latest
-    env_file: .env
     environment:
       ACCEPT_EULA: "Y"
+      SA_PASSWORD: ${SA_PASSWORD}
     ports:
       - "1433:1433"
 
   api:
-    build: ./Backend    
-    env_file: .env
+    build: ./Backend
     depends_on:
       - backend-db
     ports:
       - "5000:5000"
+    environment:
+      - SA_PASSWORD="${SA_PASSWORD}"
+      - Authentication__Google__ClientId="${Authentication__Google__ClientId}"
+      - Authentication__Google__ClientSecret="${Authentication__Google__ClientSecret}"
