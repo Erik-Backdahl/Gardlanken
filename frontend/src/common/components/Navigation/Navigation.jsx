@@ -2,9 +2,7 @@ import { NavLink } from "react-router-dom";
 import Button from "../Button/ButtonEmpty";
 import styled from "styled-components";
 
-
-const NavMenu = styled.nav`
-`;
+const NavMenu = styled.nav``;
 const NavList = styled.ul`
   display: flex;
   flex-direction: row;
@@ -23,7 +21,7 @@ export default function Navigation() {
           </NavLink>
         </li>
         <li>
-          <NavLink to="login">
+          <NavLink to="auth/logga-in">
             <Button>Logga in</Button>
           </NavLink>
         </li>

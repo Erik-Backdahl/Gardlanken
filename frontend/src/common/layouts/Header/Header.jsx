@@ -6,6 +6,7 @@ import {X,Menu} from "lucide-react";
 import { useState } from "react";
 import styled from "styled-components";
 import useWindowSize from "@/common/hooks/useWindowSize";
+import { breakpointWidth } from "@/common/types/breakpoints";
 
 // Placehold path. Update when we get the actual logo.
 import pathToLogo from "../../../assets/images/hero.png";
@@ -29,8 +30,8 @@ export default function Header() {
     <>
       <HeaderBar>
         <Icon scr={pathToLogo} alt="Logo" />
-        {size.width > 600 && <Navigation />}
-        {size.width <= 600 && (
+        {size.width > breakpointWidth.tablet && <Navigation />}
+        {size.width <= breakpointWidth.tablet && (
         <Button onClick={toggleMobileMenu}>
           {isShown && (
             <X size= {24} />
