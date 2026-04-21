@@ -1,5 +1,6 @@
 namespace Maaker.Data;
 
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 
@@ -10,7 +11,8 @@ public partial class MaakerDbContext : DbContext
     public MaakerDbContext(DbContextOptions<MaakerDbContext> options)
         : base(options) { }
 
-    public virtual DbSet<User> Users { get; set; } = null!;
+    public virtual DbSet<ApplicationUser> ApplicationUsers { get; set; } = null!;
+    public virtual DbSet<DomainUser> DomainUsers { get; set; } = null!;
     public virtual DbSet<Producer> Producers { get; set; } = null!;
     public virtual DbSet<PlaceOfBusiness> PlaceOfBusinesses { get; set; } = null!;
     public virtual DbSet<RekoRing> RekoRings { get; set; } = null!;
@@ -30,31 +32,51 @@ public partial class MaakerDbContext : DbContext
         base.OnModelCreating(modelBuilder);
 
         // =========================
-        // TPT / table mappings
+        // Inheritance (TPT)
         // =========================
-        modelBuilder.Entity<User>().ToTable("Users");
+        modelBuilder.Entity<DomainUser>().ToTable("Users");
         modelBuilder.Entity<Producer>().ToTable("Producers");
+
         modelBuilder.Entity<PlaceOfBusiness>().ToTable("PlaceOfBusinesses");
         modelBuilder.Entity<RekoRing>().ToTable("RekoRings");
 
         // =========================
-        // User entity configuration
+        // Owned types (NOT tables)
         // =========================
-        modelBuilder.Entity<User>(entity =>
+        modelBuilder.Entity<DomainUser>()
+            .OwnsOne(u => u.OptionalUserParameters);
+
+        modelBuilder.Entity<MapElement>()
+            .OwnsOne(m => m.Location);
+
+        modelBuilder.Entity<PlaceOfBusiness>()
+            .OwnsOne(p => p.Coordinates);
+
+        // =========================
+        // ApplicationUser
+        // =========================
+        modelBuilder.Entity<ApplicationUser>(entity =>
+        {
+            entity.HasKey(u => u.Id);
+
+            entity.Property(u => u.UserName).HasMaxLength(256);
+            entity.Property(u => u.Email).HasMaxLength(256);
+
+            entity.Property(u => u.DomainUserGuid)
+                  .HasMaxLength(36)
+                  .IsRequired();
+        });
+
+        // =========================
+        // DomainUser
+        // =========================
+        modelBuilder.Entity<DomainUser>(entity =>
         {
             entity.HasKey(u => u.UserGuid);
-            entity.HasIndex(u => u.SubjectId).IsUnique(); // Ensure SubjectId is unique
+
             entity.Property(u => u.DisplayName).HasMaxLength(100);
             entity.Property(u => u.FirstName).HasMaxLength(100);
             entity.Property(u => u.LastName).HasMaxLength(100);
-
-            // Configure OptionalUserParameters as an owned entity
-            entity.OwnsOne(u => u.OptionalUserParameters, op =>
-            {
-                op.Property(o => o.ContactEmail).HasColumnName("ContactEmails");
-                op.Property(o => o.PhoneNumber).HasColumnName("PhoneNumbers");
-                op.Property(o => o.Address).HasColumnName("Addresses");
-            });
         });
 
         // =========================
@@ -63,6 +85,7 @@ public partial class MaakerDbContext : DbContext
         modelBuilder.Entity<FollowProducer>(b =>
         {
             b.HasKey(fp => fp.FollowGuid);
+
             b.HasOne(fp => fp.OriginNavigation)
              .WithMany(u => u.Following)
              .HasForeignKey(fp => fp.OriginGuid)
@@ -75,112 +98,141 @@ public partial class MaakerDbContext : DbContext
         });
 
         // =========================
-        // FollowPlaceOfBusiness (User -> PlaceOfBusiness)
+        // FollowPlaceOfBusiness
         // =========================
         modelBuilder.Entity<FollowPlaceOfBusiness>(b =>
         {
-            b.HasKey(fpb => fpb.FollowGuid);
-            b.HasOne(fpb => fpb.OriginNavigation)
+            b.HasKey(f => f.FollowGuid);
+
+            b.HasOne(f => f.OriginNavigation)
              .WithMany()
-             .HasForeignKey(fpb => fpb.OriginGuid)
+             .HasForeignKey(f => f.OriginGuid)
              .OnDelete(DeleteBehavior.Restrict);
 
-            b.HasOne(fpb => fpb.FollowedNavigation)
+            b.HasOne(f => f.FollowedNavigation)
              .WithMany()
-             .HasForeignKey(fpb => fpb.FollowedId)
+             .HasForeignKey(f => f.FollowedId)
              .OnDelete(DeleteBehavior.Restrict);
         });
 
         // =========================
-        // Product relationships & properties
+        // Category
+        // =========================
+        modelBuilder.Entity<Category>(entity =>
+        {
+            entity.HasKey(c => c.Id);
+
+            entity.Property(c => c.Title)
+                  .HasMaxLength(100)
+                  .IsRequired();
+        });
+
+        // =========================
+        // Product
         // =========================
         modelBuilder.Entity<Product>(entity =>
         {
             entity.HasKey(p => p.ProductGuid);
+
             entity.Property(p => p.Title).HasMaxLength(100);
-            entity.Property(p => p.ImagePath).HasMaxLength(5000);
+            entity.Property(p => p.ImagePath).HasMaxLength(500);
             entity.Property(p => p.Note).HasMaxLength(1000);
 
-            entity.Property(p => p.PriceSek).HasColumnType("decimal(18,2)"); // Specify precision and scale
+            entity.Property(p => p.PriceSek)
+                  .HasColumnType("decimal(18,2)");
 
-            entity.HasOne(p => p.Owner)
-             .WithMany(pr => pr.Products)
-             .HasForeignKey(p => p.OwnerGuid)
-             .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(p => p.OwnerNavigation)
+                  .WithMany(o => o.Products)
+                  .HasForeignKey(p => p.OwnerGuid)
+                  .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasOne(p => p.CategoryNavigation)
-             .WithMany(c => c.Products)
-             .HasForeignKey(p => p.CategoryId)
-             .OnDelete(DeleteBehavior.Restrict);
+                  .WithMany(c => c.Products)
+                  .HasForeignKey(p => p.CategoryId)
+                  .OnDelete(DeleteBehavior.Restrict);
         });
 
         // =========================
-        // MapElement relationships
+        // OngoingOrder
+        // =========================
+        modelBuilder.Entity<OngoingOrder>(entity =>
+        {
+            entity.HasKey(o => o.OngoingOrderGuid);
+
+            entity.HasOne(o => o.DomainUserNavigation)
+                  .WithMany(u => u.OngoingOrders)
+                  .HasForeignKey(o => o.UserGuid)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(o => o.ProducerNavigation)
+                  .WithMany(p => p.OrdersPending)
+                  .HasForeignKey(o => o.ProducerGuid)
+                  .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(o => o.ProductNavigation)
+                  .WithMany(p => p.OngoingOrders)
+                  .HasForeignKey(o => o.ProductGuid)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // =========================
+        // MapElement
         // =========================
         modelBuilder.Entity<MapElement>(entity =>
         {
-            entity.HasKey(me => me.MapElementGuid);
+            entity.HasKey(m => m.MapElementGuid);
 
-            entity.HasOne(me => me.PlaceOfBusinessNavigation)
-             .WithOne(pob => pob.MapElementNavigation)
-             .HasForeignKey<PlaceOfBusiness>(pob => pob.MapElementGuid)
-             .OnDelete(DeleteBehavior.Cascade);
+            entity.Property(m => m.PlaceOfBusinessGuid)
+                  .HasMaxLength(36);
 
-            entity.OwnsOne(me => me.Location, coord =>
-            {
-                coord.Property(c => c.Latitude).HasColumnName("Coordinates_Latitude");
-                coord.Property(c => c.Longitude).HasColumnName("Coordinates_Longitude");
-            });
+            entity.HasOne(m => m.PlaceOfBusinessNavigation)
+                  .WithOne(p => p.MapElementNavigation)
+                  .HasForeignKey<MapElement>(m => m.PlaceOfBusinessGuid)
+                  .OnDelete(DeleteBehavior.Cascade);
         });
 
         // =========================
-        // PlaceOfBusiness relationships
+        // PlaceOfBusiness
         // =========================
         modelBuilder.Entity<PlaceOfBusiness>(entity =>
         {
-            entity.HasKey(pob => pob.BusinessGuid); // Explicitly configure primary key
-
-            entity.OwnsOne(pob => pob.Coordinates, coord =>
-            {
-                coord.Property(c => c.Latitude).HasColumnName("Coordinates_Latitude");
-                coord.Property(c => c.Longitude).HasColumnName("Coordinates_Longitude");
-            });
+            entity.HasKey(p => p.PlaceOfBusinessGuid);
         });
 
         // =========================
-        // RekoRing relationships
+        // RekoRing
         // =========================
         modelBuilder.Entity<RekoRing>(entity =>
         {
-            entity.HasMany(rr => rr.Admins)
-             .WithMany()
-             .UsingEntity(j => j.ToTable("RekoRingAdmins"));
+            entity.HasMany(r => r.Producers)
+                  .WithMany();
 
-            entity.HasMany(rr => rr.Producers)
-             .WithMany()
-             .UsingEntity(j => j.ToTable("RekoRingProducers"));
+            entity.HasMany(r => r.Admins)
+                  .WithMany();
         });
 
         // =========================
-        // Reviews relationships
+        // Review
         // =========================
         modelBuilder.Entity<Review>(entity =>
         {
             entity.HasKey(r => r.ReviewGuid);
 
-            entity.HasOne(r => r.TargetNavigation)
-             .WithMany(p => p.ReceivedReviews)
-             .HasForeignKey(r => r.ProducerGuid)
-             .OnDelete(DeleteBehavior.Cascade); // Keep cascade delete for this relationship
+            entity.Property(r => r.Content)
+                  .HasMaxLength(1000);
 
             entity.HasOne(r => r.OriginNavigation)
-             .WithMany(u => u.CreatedReviews)
-             .HasForeignKey(r => r.OriginGuid)
-             .OnDelete(DeleteBehavior.Restrict); // Change to Restrict to avoid multiple cascade paths
+                  .WithMany(u => u.CreatedReviews)
+                  .HasForeignKey(r => r.OriginGuid)
+                  .OnDelete(DeleteBehavior.Cascade);
 
-            entity.Property(r => r.Content).HasMaxLength(1000);
+            entity.HasOne(r => r.TargetNavigation)
+                  .WithMany(p => p.ReceivedReviews)
+                  .HasForeignKey(r => r.ProducerGuid)
+                  .OnDelete(DeleteBehavior.Restrict);
         });
     }
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 }
+

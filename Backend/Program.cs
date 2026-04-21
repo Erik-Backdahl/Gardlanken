@@ -1,11 +1,14 @@
+using System.Security.Claims;
 using Azure.Core;
 using Azure.Messaging;
 using Backend.Repositories;
 using Backend.Repositories.IRepositories;
+using Backend.Services.IServices;
 using DotNetEnv;
 using Maaker.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -35,44 +38,66 @@ namespace Maaker
 
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Services
+                .AddIdentity<ApplicationUser, IdentityRole>()
+                .AddEntityFrameworkStores<MaakerDbContext>()
+                .AddDefaultTokenProviders();
+
             builder.Services.AddHttpClient("JsonPlaceHolder", clientOptions =>
             {
                 clientOptions.BaseAddress = new Uri("http://localhost:5173");
             });
 
             builder.Services.AddCors(options =>
-           {
-               options.AddPolicy("ReactAppCors", policy =>
-               {
-                   policy.WithOrigins("http://localhost:5173")
-                       .AllowAnyMethod()
-                       .AllowAnyHeader()
-                       .AllowCredentials();
-               });
-           });
+        {
+            options.AddPolicy("ReactAppCors", policy =>
+            {
+                policy.WithOrigins("http://localhost:5173")
+                    .AllowAnyMethod()
+                    .AllowAnyHeader()
+                    .AllowCredentials();
+            });
+        });
 
             builder.Services.AddDbContext<MaakerDbContext>(options =>
             {
                 options.UseSqlServer(connectionString);
             });
 
+
             builder.Services.AddAuthentication(options =>
             {
-                options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                options.DefaultScheme = IdentityConstants.ApplicationScheme;
                 options.DefaultChallengeScheme = GoogleDefaults.AuthenticationScheme;
-            })
-            .AddCookie(options =>
-            {
-                options.Cookie.SameSite = SameSiteMode.None;
-                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
             })
             .AddGoogle(googleOptions =>
             {
                 googleOptions.ClientId = builder.Configuration["Authentication:Google:ClientId"];
                 googleOptions.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
                 googleOptions.SaveTokens = true;
+
+                googleOptions.SignInScheme = IdentityConstants.ApplicationScheme; // 🔥 match Identity
             });
 
+            builder.Services.AddAuthorization();
+
+
+            builder.Services.Configure<IdentityOptions>(options =>
+            {
+                // Password settings
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequiredLength = 8;
+
+                // Lockout settings
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.AllowedForNewUsers = true;
+
+                // User settings
+                options.User.RequireUniqueEmail = true;
+            });
 
 
             // Register services
@@ -82,7 +107,7 @@ namespace Maaker
 
             var app = builder.Build();
 
-            app.UseCors("ReactAppCors");
+
             // Retry migration Makes sure that the db has time to start
             using (var scope = app.Services.CreateScope())
             {
@@ -108,18 +133,34 @@ namespace Maaker
                 }
             }
 
-            // Configure middleware
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
                 app.MapScalarApiReference();
-            }
 
-            app.UseHttpsRedirection();
+                /* app.Use(async (context, next) =>
+                {
+                    // Simulate an authenticated user
+                    var claims = new List<Claim>
+                    {
+                        new Claim(ClaimTypes.NameIdentifier, "mock-user-id"),
+                        new Claim(ClaimTypes.Email, "mockuser@example.com"),
+                        new Claim(ClaimTypes.Name, "Mock User")
+                    };
+
+                    var identity = new ClaimsIdentity(claims, "mock");
+                    context.User = new ClaimsPrincipal(identity);
+
+                    await next();
+                }); */
+            }
 
             app.UseRouting();
 
+            app.UseHttpsRedirection();
+            app.UseCors("ReactAppCors");
             app.UseAuthentication();
+            app.UseAuthorization();
 
 
             app.Use(async (httpContext, next) =>

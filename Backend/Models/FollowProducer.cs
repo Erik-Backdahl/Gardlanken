@@ -1,11 +1,15 @@
 using System.ComponentModel.DataAnnotations;
+using System.Runtime.CompilerServices;
 
 public class FollowProducer
 {
     [Key]
-    public Guid FollowGuid { get; set; }
-    public Guid OriginGuid { get; set; }
-    public User OriginNavigation { get; set; } = null!;
-    public Guid FollowedId { get; set; }
-    public User FollowedNavigation { get; set; } = null!;
+    [MaxLength(36)]
+    public required string FollowGuid { get; set; } = Guid.NewGuid().ToString();
+    [MaxLength(36)]
+    public required string OriginGuid { get; set; }
+    public required DomainUser OriginNavigation { get; set; }
+    [MaxLength(36)]
+    public required string FollowedId { get; set; }
+    public required DomainUser FollowedNavigation { get; set; }
 }

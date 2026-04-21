@@ -1,11 +1,11 @@
 using Backend.DTOs;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
 
-namespace Backend.Repositories.IRepositories
+namespace Backend.Services.IServices
 {
     public interface IUserService
     {
-        public Task<IResult> CreateUser(CreateOrUpdateUserDTO userProfile, string subjectId);
-        public Task<PublicUserInfoDto> GetPublicUserInfo(Guid userGuid);
+        public Task CreateDomainAndApplicationUserAsync(CreateOrUpdateUserDTO publicUserInfo, PrivateUserInfoDTO privateUserInfo);
+        public Task<PublicUserInfoDto> GetPublicUserInfoAsync(Guid userGuid);
     }
 }
