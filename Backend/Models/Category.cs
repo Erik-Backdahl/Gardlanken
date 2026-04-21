@@ -4,6 +4,6 @@ public class Category
 {
     public int Id { get; set; }
     [MaxLength(100)]
-    public string Title { get; set; } = null!;
+    public required string Title { get; set; }
     public ICollection<Product> Products { get; set; } = [];
 }

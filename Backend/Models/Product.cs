@@ -3,14 +3,17 @@ using System.ComponentModel.DataAnnotations;
 public class Product
 {
     [Key]
-    public Guid ProductGuid { get; set; }
-    public Guid OwnerGuid { get; set; }
-    public required Producer Owner { get; set; }
+    [MaxLength(36)]
+    public required string ProductGuid { get; set; } = Guid.NewGuid().ToString();
+    [MaxLength(36)]
+    public required string OwnerGuid { get; set; }
+    public required Producer OwnerNavigation { get; set; }
 
     [MaxLength(100)]
     public string Title { get; set; } = null!;
+    public ICollection<OngoingOrder> OngoingOrders { get; set; } = [];
 
-    [MaxLength(5000)]
+    [MaxLength(500)]
     public string? ImagePath { get; set; }
 
     public decimal PriceSek { get; set; }

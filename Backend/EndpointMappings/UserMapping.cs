@@ -3,40 +3,29 @@ using System.Security.Claims;
 using Backend.DTOs;
 using Backend.Repositories.IRepositories;
 using Sprache;
+using Microsoft.AspNetCore.Identity;
 
 public class UserMapping
 {
     public static void ConfigureEndpoints(WebApplication app)
     {
-        app.MapPost("/create-user", async (CreateOrUpdateUserDTO UserInfo, IUserService userService, HttpContext httpContext) =>
+        app.MapGet("/me", async (HttpContext context, UserManager<ApplicationUser> userManager) =>
         {
-            if (!httpContext.User.Identity?.IsAuthenticated ?? true)
+            if (!context.User.Identity?.IsAuthenticated ?? true)
             {
                 return Results.Unauthorized();
             }
 
-            var subjectId = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var user = await userManager.FindByIdAsync(userId);
 
-            if (string.IsNullOrEmpty(subjectId))
-                return Results.BadRequest("Subject ID not found in claims.");
-                
-            try
+            if (user != null)
             {
-                await userService.CreateUser(UserInfo, subjectId);
-                return Results.Created();
+                // User exists, return their data
+                return Results.Ok();
             }
-            catch (InvalidOperationException ex)
-            {
-                return Results.Conflict(ex.Message);
-            }
-            catch (Exception ex)
-            {
-                return Results.Problem(ex.Message);
-            }
-        });
-        app.MapGet("/public-user-info", async (HttpContext context, IUserService userService) =>
-        {
 
+            return Results.NotFound();
         });
     }
 }

@@ -17,10 +17,69 @@ namespace Backend.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.5")
+                .HasAnnotation("ProductVersion", "10.0.6")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("ApplicationUser", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DomainUserGuid")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ApplicationUsers");
+                });
 
             modelBuilder.Entity("Category", b =>
                 {
@@ -40,17 +99,67 @@ namespace Backend.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("DomainUser", b =>
+                {
+                    b.Property<string>("UserGuid")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("UserGuid");
+
+                    b.ToTable("Users", (string)null);
+
+                    b.UseTptMappingStrategy();
+                });
+
+            modelBuilder.Entity("DomainUserRekoRing", b =>
+                {
+                    b.Property<string>("AdminsUserGuid")
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<string>("RekoRing1PlaceOfBusinessGuid")
+                        .HasColumnType("nvarchar(36)");
+
+                    b.HasKey("AdminsUserGuid", "RekoRing1PlaceOfBusinessGuid");
+
+                    b.HasIndex("RekoRing1PlaceOfBusinessGuid");
+
+                    b.ToTable("DomainUserRekoRing");
+                });
+
             modelBuilder.Entity("FollowPlaceOfBusiness", b =>
                 {
-                    b.Property<Guid>("FollowGuid")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("FollowGuid")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
-                    b.Property<Guid>("FollowedId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("FollowedId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
-                    b.Property<Guid>("OriginGuid")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("OriginGuid")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
                     b.HasKey("FollowGuid");
 
@@ -63,15 +172,19 @@ namespace Backend.Migrations
 
             modelBuilder.Entity("FollowProducer", b =>
                 {
-                    b.Property<Guid>("FollowGuid")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("FollowGuid")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
-                    b.Property<Guid>("FollowedId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("FollowedId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
-                    b.Property<Guid>("OriginGuid")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("OriginGuid")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
                     b.HasKey("FollowGuid");
 
@@ -84,34 +197,76 @@ namespace Backend.Migrations
 
             modelBuilder.Entity("MapElement", b =>
                 {
-                    b.Property<Guid>("MapElementGuid")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("MapElementGuid")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
-                    b.Property<Guid>("PlaceOfBusinessGuid")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("PlaceOfBusinessGuid")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
                     b.HasKey("MapElementGuid");
+
+                    b.HasIndex("PlaceOfBusinessGuid")
+                        .IsUnique();
 
                     b.ToTable("MapElements");
                 });
 
+            modelBuilder.Entity("OngoingOrder", b =>
+                {
+                    b.Property<string>("OngoingOrderGuid")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<DateTime>("CollectionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ProducerGuid")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<string>("ProductGuid")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<string>("UserGuid")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.HasKey("OngoingOrderGuid");
+
+                    b.HasIndex("ProducerGuid");
+
+                    b.HasIndex("ProductGuid");
+
+                    b.HasIndex("UserGuid");
+
+                    b.ToTable("OngoingOrder");
+                });
+
             modelBuilder.Entity("PlaceOfBusiness", b =>
                 {
-                    b.Property<Guid>("BusinessGuid")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("PlaceOfBusinessGuid")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
                     b.Property<string>("Address")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
-                    b.Property<Guid>("MapElementGuid")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("MapElementGuid")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
-                    b.HasKey("BusinessGuid");
-
-                    b.HasIndex("MapElementGuid")
-                        .IsUnique();
+                    b.HasKey("PlaceOfBusinessGuid");
 
                     b.ToTable("PlaceOfBusinesses", (string)null);
 
@@ -120,31 +275,31 @@ namespace Backend.Migrations
 
             modelBuilder.Entity("ProducerRekoRing", b =>
                 {
-                    b.Property<Guid>("ProducersUserGuid")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("ProducersUserGuid")
+                        .HasColumnType("nvarchar(36)");
 
-                    b.Property<Guid>("RekoRing1BusinessGuid")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("RekoRingPlaceOfBusinessGuid")
+                        .HasColumnType("nvarchar(36)");
 
-                    b.HasKey("ProducersUserGuid", "RekoRing1BusinessGuid");
+                    b.HasKey("ProducersUserGuid", "RekoRingPlaceOfBusinessGuid");
 
-                    b.HasIndex("RekoRing1BusinessGuid");
+                    b.HasIndex("RekoRingPlaceOfBusinessGuid");
 
-                    b.ToTable("RekoRingProducers", (string)null);
+                    b.ToTable("ProducerRekoRing");
                 });
 
             modelBuilder.Entity("Product", b =>
                 {
-                    b.Property<Guid>("ProductGuid")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("ProductGuid")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
                     b.Property<string>("ImagePath")
-                        .HasMaxLength(5000)
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<bool>("InStock")
                         .HasColumnType("bit");
@@ -153,8 +308,10 @@ namespace Backend.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<Guid>("OwnerGuid")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("OwnerGuid")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
                     b.Property<decimal>("PriceSek")
                         .HasColumnType("decimal(18,2)");
@@ -173,40 +330,28 @@ namespace Backend.Migrations
                     b.ToTable("Products");
                 });
 
-            modelBuilder.Entity("RekoRingUser", b =>
-                {
-                    b.Property<Guid>("AdminsUserGuid")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("RekoRingBusinessGuid")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("AdminsUserGuid", "RekoRingBusinessGuid");
-
-                    b.HasIndex("RekoRingBusinessGuid");
-
-                    b.ToTable("RekoRingAdmins", (string)null);
-                });
-
             modelBuilder.Entity("Review", b =>
                 {
-                    b.Property<Guid>("ReviewGuid")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("ReviewGuid")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
                     b.Property<string>("Content")
-                        .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
                     b.Property<DateTime>("DateCreated")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("OriginGuid")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("OriginGuid")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
-                    b.Property<Guid>("ProducerGuid")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("ProducerGuid")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
                     b.Property<int>("Rating")
                         .HasColumnType("int");
@@ -220,46 +365,11 @@ namespace Backend.Migrations
                     b.ToTable("Reviews");
                 });
 
-            modelBuilder.Entity("User", b =>
+            modelBuilder.Entity("Producer", b =>
                 {
-                    b.Property<Guid>("UserGuid")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                    b.HasBaseType("DomainUser");
 
-                    b.Property<DateTime>("DateCreated")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("DisplayName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("EmailAddress")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("LastName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("SubjectId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.HasKey("UserGuid");
-
-                    b.HasIndex("SubjectId")
-                        .IsUnique();
-
-                    b.ToTable("Users", (string)null);
-
-                    b.UseTptMappingStrategy();
+                    b.ToTable("Producers", (string)null);
                 });
 
             modelBuilder.Entity("RekoRing", b =>
@@ -275,11 +385,50 @@ namespace Backend.Migrations
                     b.ToTable("RekoRings", (string)null);
                 });
 
-            modelBuilder.Entity("Producer", b =>
+            modelBuilder.Entity("DomainUser", b =>
                 {
-                    b.HasBaseType("User");
+                    b.OwnsOne("OptionalUserParameters", "OptionalUserParameters", b1 =>
+                        {
+                            b1.Property<string>("DomainUserUserGuid")
+                                .HasColumnType("nvarchar(36)");
 
-                    b.ToTable("Producers", (string)null);
+                            b1.PrimitiveCollection<string>("Address")
+                                .HasMaxLength(500)
+                                .HasColumnType("nvarchar(500)");
+
+                            b1.PrimitiveCollection<string>("ContactEmail")
+                                .HasMaxLength(300)
+                                .HasColumnType("nvarchar(300)");
+
+                            b1.PrimitiveCollection<string>("PhoneNumber")
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)");
+
+                            b1.HasKey("DomainUserUserGuid");
+
+                            b1.ToTable("Users");
+
+                            b1.WithOwner()
+                                .HasForeignKey("DomainUserUserGuid");
+                        });
+
+                    b.Navigation("OptionalUserParameters")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DomainUserRekoRing", b =>
+                {
+                    b.HasOne("DomainUser", null)
+                        .WithMany()
+                        .HasForeignKey("AdminsUserGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RekoRing", null)
+                        .WithMany()
+                        .HasForeignKey("RekoRing1PlaceOfBusinessGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("FollowPlaceOfBusiness", b =>
@@ -290,7 +439,7 @@ namespace Backend.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("User", "OriginNavigation")
+                    b.HasOne("DomainUser", "OriginNavigation")
                         .WithMany()
                         .HasForeignKey("OriginGuid")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -303,13 +452,13 @@ namespace Backend.Migrations
 
             modelBuilder.Entity("FollowProducer", b =>
                 {
-                    b.HasOne("User", "FollowedNavigation")
+                    b.HasOne("DomainUser", "FollowedNavigation")
                         .WithMany("Followers")
                         .HasForeignKey("FollowedId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("User", "OriginNavigation")
+                    b.HasOne("DomainUser", "OriginNavigation")
                         .WithMany("Following")
                         .HasForeignKey("OriginGuid")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -322,18 +471,22 @@ namespace Backend.Migrations
 
             modelBuilder.Entity("MapElement", b =>
                 {
+                    b.HasOne("PlaceOfBusiness", "PlaceOfBusinessNavigation")
+                        .WithOne("MapElementNavigation")
+                        .HasForeignKey("MapElement", "PlaceOfBusinessGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.OwnsOne("Coordinate", "Location", b1 =>
                         {
-                            b1.Property<Guid>("MapElementGuid")
-                                .HasColumnType("uniqueidentifier");
+                            b1.Property<string>("MapElementGuid")
+                                .HasColumnType("nvarchar(36)");
 
                             b1.Property<double>("Latitude")
-                                .HasColumnType("float")
-                                .HasColumnName("Coordinates_Latitude");
+                                .HasColumnType("float");
 
                             b1.Property<double>("Longitude")
-                                .HasColumnType("float")
-                                .HasColumnName("Coordinates_Longitude");
+                                .HasColumnType("float");
 
                             b1.HasKey("MapElementGuid");
 
@@ -345,41 +498,59 @@ namespace Backend.Migrations
 
                     b.Navigation("Location")
                         .IsRequired();
+
+                    b.Navigation("PlaceOfBusinessNavigation");
+                });
+
+            modelBuilder.Entity("OngoingOrder", b =>
+                {
+                    b.HasOne("Producer", "ProducerNavigation")
+                        .WithMany("OrdersPending")
+                        .HasForeignKey("ProducerGuid")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Product", "ProductNavigation")
+                        .WithMany("OngoingOrders")
+                        .HasForeignKey("ProductGuid")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DomainUser", "DomainUserNavigation")
+                        .WithMany("OngoingOrders")
+                        .HasForeignKey("UserGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DomainUserNavigation");
+
+                    b.Navigation("ProducerNavigation");
+
+                    b.Navigation("ProductNavigation");
                 });
 
             modelBuilder.Entity("PlaceOfBusiness", b =>
                 {
-                    b.HasOne("MapElement", "MapElementNavigation")
-                        .WithOne("PlaceOfBusinessNavigation")
-                        .HasForeignKey("PlaceOfBusiness", "MapElementGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.OwnsOne("Coordinate", "Coordinates", b1 =>
                         {
-                            b1.Property<Guid>("PlaceOfBusinessBusinessGuid")
-                                .HasColumnType("uniqueidentifier");
+                            b1.Property<string>("PlaceOfBusinessGuid")
+                                .HasColumnType("nvarchar(36)");
 
                             b1.Property<double>("Latitude")
-                                .HasColumnType("float")
-                                .HasColumnName("Coordinates_Latitude");
+                                .HasColumnType("float");
 
                             b1.Property<double>("Longitude")
-                                .HasColumnType("float")
-                                .HasColumnName("Coordinates_Longitude");
+                                .HasColumnType("float");
 
-                            b1.HasKey("PlaceOfBusinessBusinessGuid");
+                            b1.HasKey("PlaceOfBusinessGuid");
 
                             b1.ToTable("PlaceOfBusinesses");
 
                             b1.WithOwner()
-                                .HasForeignKey("PlaceOfBusinessBusinessGuid");
+                                .HasForeignKey("PlaceOfBusinessGuid");
                         });
 
-                    b.Navigation("Coordinates")
-                        .IsRequired();
-
-                    b.Navigation("MapElementNavigation");
+                    b.Navigation("Coordinates");
                 });
 
             modelBuilder.Entity("ProducerRekoRing", b =>
@@ -392,7 +563,7 @@ namespace Backend.Migrations
 
                     b.HasOne("RekoRing", null)
                         .WithMany()
-                        .HasForeignKey("RekoRing1BusinessGuid")
+                        .HasForeignKey("RekoRingPlaceOfBusinessGuid")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -405,7 +576,7 @@ namespace Backend.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Producer", "Owner")
+                    b.HasOne("Producer", "OwnerNavigation")
                         .WithMany("Products")
                         .HasForeignKey("OwnerGuid")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -413,36 +584,21 @@ namespace Backend.Migrations
 
                     b.Navigation("CategoryNavigation");
 
-                    b.Navigation("Owner");
-                });
-
-            modelBuilder.Entity("RekoRingUser", b =>
-                {
-                    b.HasOne("User", null)
-                        .WithMany()
-                        .HasForeignKey("AdminsUserGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("RekoRing", null)
-                        .WithMany()
-                        .HasForeignKey("RekoRingBusinessGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Navigation("OwnerNavigation");
                 });
 
             modelBuilder.Entity("Review", b =>
                 {
-                    b.HasOne("User", "OriginNavigation")
+                    b.HasOne("DomainUser", "OriginNavigation")
                         .WithMany("CreatedReviews")
                         .HasForeignKey("OriginGuid")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Producer", "TargetNavigation")
                         .WithMany("ReceivedReviews")
                         .HasForeignKey("ProducerGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("OriginNavigation");
@@ -450,34 +606,12 @@ namespace Backend.Migrations
                     b.Navigation("TargetNavigation");
                 });
 
-            modelBuilder.Entity("User", b =>
+            modelBuilder.Entity("Producer", b =>
                 {
-                    b.OwnsOne("OptionalUserParameters", "OptionalUserParameters", b1 =>
-                        {
-                            b1.Property<Guid>("UserGuid")
-                                .HasColumnType("uniqueidentifier");
-
-                            b1.PrimitiveCollection<string>("Address")
-                                .HasColumnType("nvarchar(max)")
-                                .HasColumnName("Addresses");
-
-                            b1.PrimitiveCollection<string>("ContactEmail")
-                                .HasColumnType("nvarchar(max)")
-                                .HasColumnName("ContactEmails");
-
-                            b1.PrimitiveCollection<string>("PhoneNumber")
-                                .HasColumnType("nvarchar(max)")
-                                .HasColumnName("PhoneNumbers");
-
-                            b1.HasKey("UserGuid");
-
-                            b1.ToTable("Users");
-
-                            b1.WithOwner()
-                                .HasForeignKey("UserGuid");
-                        });
-
-                    b.Navigation("OptionalUserParameters")
+                    b.HasOne("DomainUser", null)
+                        .WithOne()
+                        .HasForeignKey("Producer", "UserGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -485,16 +619,7 @@ namespace Backend.Migrations
                 {
                     b.HasOne("PlaceOfBusiness", null)
                         .WithOne()
-                        .HasForeignKey("RekoRing", "BusinessGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Producer", b =>
-                {
-                    b.HasOne("User", null)
-                        .WithOne()
-                        .HasForeignKey("Producer", "UserGuid")
+                        .HasForeignKey("RekoRing", "PlaceOfBusinessGuid")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -504,23 +629,32 @@ namespace Backend.Migrations
                     b.Navigation("Products");
                 });
 
-            modelBuilder.Entity("MapElement", b =>
-                {
-                    b.Navigation("PlaceOfBusinessNavigation")
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("User", b =>
+            modelBuilder.Entity("DomainUser", b =>
                 {
                     b.Navigation("CreatedReviews");
 
                     b.Navigation("Followers");
 
                     b.Navigation("Following");
+
+                    b.Navigation("OngoingOrders");
+                });
+
+            modelBuilder.Entity("PlaceOfBusiness", b =>
+                {
+                    b.Navigation("MapElementNavigation")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Product", b =>
+                {
+                    b.Navigation("OngoingOrders");
                 });
 
             modelBuilder.Entity("Producer", b =>
                 {
+                    b.Navigation("OrdersPending");
+
                     b.Navigation("Products");
 
                     b.Navigation("ReceivedReviews");
