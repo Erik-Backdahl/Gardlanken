@@ -1,17 +1,21 @@
-# Build stage
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /app
-COPY . .
 
-# Publish the app (creates /app/publish)
+COPY *.csproj ./
+RUN dotnet restore
+
+COPY . .
 RUN dotnet publish -c Release -o /app/publish
 
-# Runtime stage
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
-WORKDIR /app
 
-# Copy published output
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libicu-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
 COPY --from=build /app/publish .
 
 EXPOSE 5000
-ENTRYPOINT ["dotnet", "MaakerDb.dll"]  # Replace with your DLL name
+ENTRYPOINT ["dotnet", "Backend.dll"]
