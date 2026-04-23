@@ -3,7 +3,11 @@
   Feel free to modify if needed.
 */
 :root {
+  /*Font variables*/
   /*Used for editing font sizes*/
+  --font-text: Helvetica;
+
+  /*Font storlekar*/
   --font-size-s: 14px;
   --font-size-m: 16px;
   --font-size-l: 20px;
@@ -15,9 +19,28 @@
   --font-weight-medium: 500;
   --font-weight-bold: 600;
 
+  /*Border variables*/
   /*Used for border radius*/
   --border-radius-button: 100px;
 
+  /*Used for border styling*/
+  --border-default: 1px solid var(--color-primary);
+  --border-dark: 2px solid black;
+
+  /*Spacing system, Margin & Padding*/
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+
+
+  /*shadow*/
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.18);
+
+  /*Box variables*/
   /*Used as values for the following CSS properties: gap, padding, and margin*/
   --box-spacing-xs: 0.25rem;
   --box-spacing-s:  0.5rem;
@@ -26,13 +49,32 @@
   --box-spacing-xl: 4rem;
   --box-spacing-xxl: 8rem;
 
+  /*Colour variables*/
   /*Used for colouring everything*/
-  --color-primary: #bf4f74;
+  --color-primary: rgb(191, 79, 116);
   --color-secondary: rgb(34, 34, 180);
-  --color-tertiary: gold;
+  --color-tertiary: rgb(255, 215, 0);
   --color-accent: rgb(222, 16, 119);
   --color-white: white;
   --color-black: black;
+  /*Default value, light mode*/
+  --color-red:#e93147;
+  --color-green: #08b94e;
+  --color-orange:	#ec7500;
+  --color-yellow:	#e0ac00;
+  --color-green:	#08b94e;
+  --color-cyan: #00bfbc;
+  --color-blue: #086ddd;
+  --color-purple: #7852ee;
+  --color-pink: #d53984;
+
+  --color-primary-transparent-25: rgba(191, 79, 116, 0.25);
+  --color-primary-transparent-50: rgba(191, 79, 116, 0.5);
+
+  /*Semantic varibles*/
+  /*Used to create a bridge between raw color values (primitives)*/
+  --background-modifier-hover: var(--color-red);
+  --background-modifier-border: var(--color-green);
 
   /*Used for useWindowSize hook, maybe, haven't tested it.*/
   --screen-width-desktop: 600px;
