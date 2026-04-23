@@ -1,0 +1,20 @@
+# Logs
+*.log
+
+# Exclude node modules
+frontend/node_modules/
+
+# Version control
+.git/
+
+# Environment variables
+.env
+.env.local
+
+# Backend build results
+Backend/bin/
+Backend/obj/
+
+# Docker config
+.dockerignore
+docker-stack.yml

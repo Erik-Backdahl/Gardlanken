@@ -31,6 +31,9 @@ services:
       - SA_PASSWORD="${SA_PASSWORD}"
       - Authentication__Google__ClientId="${Authentication__Google__ClientId}"
       - Authentication__Google__ClientSecret="${Authentication__Google__ClientSecret}"
+      - Jwt__Secret=${Jwt__Secret}
+      - Jwt__Issuer=${Jwt__Issuer}
+      - Jwt__Audience=${Jwt__Audience}
       - ConnectionStrings__DefaultConnection=Server=backend-db;Database=MaakerDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True
 
   frontend:
