@@ -21,7 +21,7 @@ export default function Footer() {
             <FormInputEmail placeholder={"Skriv ditt e-postadress här."}/>
           </FormEmail>
           <br/><p>
-            När du registrerar dig för detta byhetsbrev godkänner du våra <u>köpvillkor</u> och <u>integritetspolicy</u>.
+            När du registrerar dig för detta nyhetsbrev godkänner du våra <u>köpvillkor</u> och <u>integritetspolicy</u>.
           </p>
         </Container>
         <Container align="center" style={{background: "orange"}}>

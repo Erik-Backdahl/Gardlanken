@@ -11,22 +11,43 @@ const Container = styled.div`
   flex-direction: column;
   justify-content: start;
 
+${props =>
+  props.align === "center" && `align-items: center;` ||
+  props.align === "right" && `align-items: right;` ||
+  props.align === "left" && `align-items: left;`
+}
 
-  ${props =>
-    props.align === "center" && `align-items: center;` ||
-    props.align === "right" && `align-items: right;` ||
-    props.align === "left" && `align-items: left;`
-  }
+
+${props =>
+  props.margin == "xs" && `margin: var(--space-xs);` ||
+  props.margin == "s" && `margin: var(--space-sm);` ||
+  props.margin == "m" && `margin: var(--space-md);` ||
+  props.margin == "l" && `margin: var(--space-lg);` ||
+  props.margin == "xl" && `margin: var(--space-xl);`
+}
+
+${props =>
+  props.shadow == 'var(--shadow-sm)'};
+
+${
+  props =>
+  props.style === "menu" && `
+  margin: var();
+  padding: var();
+  font-size: var();`
+  ||
+  props.style === "text"
+}
+
+${props => props.border == `border: var(--border-default)`};
 
   @media screen and (min-width: ${breakpointDesktop}px) {
-    ${props =>
-      props.padding === "s" && `padding-inline: var(--box-spacing-s);` ||
-      props.padding === "m" && `padding-inline: var(--box-spacing-m);` ||
-      props.padding === "l" && `padding-inline: var(--box-spacing-l);` ||
-      props.padding === "xl" && `padding-inline: var(--box-spacing-xl);` ||
-      props.padding === "xxl" && `padding-inline: var(--box-spacing-xxl);`
-    }
-    }
+  ${props =>
+    props.padding === "s" && `padding-inline: var(--box-spacing-s);` ||
+    props.padding === "m" && `padding-inline: var(--box-spacing-m);` ||
+    props.padding === "l" && `padding-inline: var(--box-spacing-l);` ||
+    props.padding === "xl" && `padding-inline: var(--box-spacing-xl);` ||
+    props.padding === "xxl" && `padding-inline: var(--box-spacing-xxl);`
   }
 `;
 

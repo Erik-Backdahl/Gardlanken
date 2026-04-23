@@ -1,5 +1,6 @@
 import Container from "@/common/layouts/Container/Container";
 import Image from "@/common/components/Image/Image";
+import SearchBar from "../components/SearchBar/SearchBar";
 
 
 export default function PageHome() {
@@ -9,10 +10,10 @@ export default function PageHome() {
 
       <Container align="center">
         <h1>Hitta nästa REKO-ring</h1>
-        <Image>
-
-        </Image>
-
+     <SearchBar
+       placeholder="Välj kommun"
+       onSearch={(text) => console.log(text)}
+    />
       </Container>
       <Container align="center" >
         <h2>Hur funkar det</h2>

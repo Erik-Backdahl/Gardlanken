@@ -12,6 +12,7 @@ import PageAboutUs from "@/common/pages/PageAboutUs";
 import PageUserProfile from "@/features/user/pages/PageUserProfile";
 import PageLogin from "@/features/auth/pages/PageLogin";
 import PageRegister from "@/features/auth/pages/PageRegister";
+import PageTest from "@/common/pages/PageTest";
 
 const routes = createBrowserRouter([
   {
@@ -55,6 +56,10 @@ const routes = createBrowserRouter([
       },
     ],
   },
+  {
+    path: "test",
+    element: <PageTest />,
+  }
 ]);
 
 export default routes;
