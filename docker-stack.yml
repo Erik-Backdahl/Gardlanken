@@ -64,6 +64,8 @@ services:
     environment:
       - ACCEPT_EULA=Y
       - SA_PASSWORD=${SA_PASSWORD}
+    volumes:
+      - db-data:/var/opt/mssql
     deploy:
       mode: replicated
       replicas: 1
@@ -71,3 +73,6 @@ services:
 networks:
   traefik-public:
     external: true
+
+volumes:
+  db-data:
