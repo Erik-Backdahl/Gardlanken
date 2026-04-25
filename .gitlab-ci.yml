@@ -22,10 +22,10 @@ docker-build-backend:
       else
         IMAGE_TAG="$CI_COMMIT_REF_SLUG"
       fi
-    - docker buildx build --push
-      -t $CI_REGISTRY_IMAGE/frontend:$image_tag
-      --cache-from $CI_REGISTRY_IMAGE/frontend:latest
-      ./frontend
+      - docker buildx build --push
+      -t $CI_REGISTRY_IMAGE/backend:$image_tag
+      --cache-from $CI_REGISTRY_IMAGE/backend:latest
+      ./Backend
 
 
 docker-build-frontend:
@@ -43,7 +43,7 @@ docker-build-frontend:
       else
         IMAGE_TAG="$CI_COMMIT_REF_SLUG"
       fi
-    - docker buildx build --push
+      - docker buildx build --push
       -t $CI_REGISTRY_IMAGE/frontend:$image_tag
       --cache-from $CI_REGISTRY_IMAGE/frontend:latest
       ./frontend
