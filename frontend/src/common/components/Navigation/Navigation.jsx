@@ -1,6 +1,8 @@
 import { NavLink } from "react-router-dom";
 import Button from "../Button/ButtonEmpty";
 import styled from "styled-components";
+import { House, Search, CircleUserRound, ShoppingBasket, Moon } from "lucide-react";
+import { useTheme } from "@/styles/theme/ThemeContext";
 
 const NavMenu = styled.nav``;
 const NavList = styled.ul`
@@ -9,27 +11,55 @@ const NavList = styled.ul`
   justify-content: flex-end;
   align-items: center;
   list-style: none;
+  gap: 0px;
 `;
+const NavItem = styled.li``;
 
-export default function Navigation() {
+export default function Navigation({ onSearchClick }) {
+  const { dark, setDark } = useTheme();
+
   return (
     <NavMenu>
       <NavList>
-        <li>
+        <NavItem>
           <NavLink to="/">
-            <Button>Hem</Button>
+            <Button>
+              {" "}
+              <House size={24} />{" "}
+            </Button>
           </NavLink>
-        </li>
-        <li>
+        </NavItem>
+
+        <NavItem>
+          <Button onClick={onSearchClick}>
+            <Search size={24} />
+          </Button>
+        </NavItem>
+
+        <NavItem>
           <NavLink to="auth/logga-in">
-            <Button>Logga in</Button>
+            <Button>
+              {" "}
+              <CircleUserRound size={24} />{" "}
+            </Button>
           </NavLink>
-        </li>
-        <li>
-          <NavLink to="om-oss">
-            <Button>Om oss</Button>
+        </NavItem>
+
+        <NavItem>
+          <NavLink to="/">
+            <Button>
+              {" "}
+              <ShoppingBasket size={24} />
+            </Button>
           </NavLink>
-        </li>
+        </NavItem>
+        <NavItem>
+          <NavLink to="/">
+            <Button onClick={() => setDark(!dark)}>
+              <Moon size={24} />
+            </Button>
+          </NavLink>
+        </NavItem>
       </NavList>
     </NavMenu>
   );
