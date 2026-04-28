@@ -4,6 +4,7 @@ using Azure.Core;
 using Azure.Messaging;
 using Backend.Repositories;
 using Backend.Repositories.IRepositories;
+using Backend.Services;
 using Backend.Services.IServices;
 using DotNetEnv;
 using Maaker.Data;
@@ -127,6 +128,8 @@ namespace Maaker
             // Register services
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<ICheckoutRepository, CheckoutRepository>();
+            builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 
 
             var app = builder.Build();
