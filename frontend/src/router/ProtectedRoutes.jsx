@@ -1,11 +1,16 @@
+import { checkLoginToken } from "@/common/services/localStorage";
 import { Outlet, Navigate } from "react-router-dom";
 
-// This component will be used by ./router.jsx to check the user's login status.
-//   If user is logged in, Outlet will open one of the components stored in its
-//   'children' property.
-//   If user is not, the user will be redirected to the sign in page.
+/**
+ * A route element that stops non-logged in users from accessing user profile page by redirecting them to the login page.
+ *
+ * Should only be used in `src/router/routes.jsx`
+ */
 export default function ProtectedRoutes() {
-
-  let auth = { token: false };
-  return auth.token ? <Outlet /> : <Navigate to="/logga-in" /> ;
-};
+  if (checkLoginToken()) {
+    return <Outlet />;
+  } else {
+    console.log(`Redirected to auth page.`);
+    return <Navigate to="/auth/logga-in" />;
+  }
+}

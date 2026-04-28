@@ -76,8 +76,8 @@
   /*Used to create a bridge between raw color values (primitives)*/
   --background-modifier-hover: var(--color-red);
   --background-modifier-border: var(--color-green);
-  
- 
+
+
 
   /*Used for useWindowSize hook, maybe, haven't tested it.*/
   --screen-width-desktop: 600px;

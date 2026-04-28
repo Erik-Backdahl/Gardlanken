@@ -3,6 +3,7 @@ using Backend.Repositories;
 using Backend.Repositories.IRepositories;
 using Backend.Services.IServices;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.IdentityModel.Tokens;
 
 public class UserService : IUserService
 {
@@ -12,29 +13,29 @@ public class UserService : IUserService
     {
         _userRepository = userRepository;
     }
-    public async Task CreateDomainAndApplicationUserAsync(CreateOrUpdateUserDTO publicUserInfo, PrivateUserInfoDTO privateUserInfo)
+    public async Task<ApplicationUser?> GetApplicationUserByEmail(string email)
     {
-        var user = await _userRepository.GetUserBySubjectId(privateUserInfo.NameIdentifier);
+        string normalizedEmail = email.ToUpper();
+        return await _userRepository.GetUserByEmailAsync(normalizedEmail);
+    }
+    public Task<bool> DomainUserExistsAsync(string applicationUserId) =>
+    _userRepository.DomainUserExistsBySubjectId(applicationUserId);
+    public async Task CreateDomainUserForApplicationUserAsync(
+    ApplicationUser user,
+    CreateOrUpdateUserDTO publicUserInfo,
+    string subjectId)
+    {
+        var existingUser = await _userRepository.GetUserBySubjectId(subjectId);
 
-        if (user != null)
-            throw new InvalidOperationException("User already exists");
-        if (await _userRepository.CheckIfEmailAlreadyRegistered(privateUserInfo.Email))
+        if (existingUser == null)
+            throw new InvalidOperationException("ApplicationUser doesnt exist");
+
+        if (!await _userRepository.CheckIfEmailAlreadyRegistered(user.Email!.ToUpper(), existingUser.Id))
             throw new InvalidOperationException("Email already in use");
 
-        string newUserGuid = Guid.NewGuid().ToString();
+        var newUserGuid = Guid.NewGuid().ToString();
 
-        var newApplicationUser = new ApplicationUser
-        {
-            DomainUserGuid = newUserGuid,
-            Email = privateUserInfo.Email,
-            NormalizedEmail = privateUserInfo.Email.ToUpper()
-        };
-
-        if (privateUserInfo.Password != null)
-        {
-            var hasher = new PasswordHasher<ApplicationUser>();
-            newApplicationUser.PasswordHash = hasher.HashPassword(newApplicationUser, privateUserInfo.Password);
-        }
+        user.DomainUserGuid = newUserGuid;
 
         var domainUser = new DomainUser
         {
@@ -44,7 +45,7 @@ public class UserService : IUserService
             LastName = publicUserInfo.LastName
         };
 
-        await _userRepository.CreateDomainAndApplicationUser(domainUser, newApplicationUser);
+        await _userRepository.CreateNewUser(domainUser);
     }
     public Task<PublicUserInfoDto> GetPublicUserInfoAsync(Guid userGuid) => throw new NotImplementedException();
 }
