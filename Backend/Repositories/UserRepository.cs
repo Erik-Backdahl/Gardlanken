@@ -13,15 +13,24 @@ namespace Backend.Repositories
         {
             dbContext = DbContext;
         }
-        public async Task<bool> CheckIfEmailAlreadyRegistered(string email) =>
-            dbContext.ApplicationUsers.Any(u => u.Email == email);
+        public async Task<bool> CheckIfEmailAlreadyRegistered(string email, string subjectId)
+        {
+            return await dbContext.ApplicationUsers.AnyAsync(u => u.NormalizedEmail == email && u.Id == subjectId);
+
+        }
+        public async Task<bool> DomainUserExistsBySubjectId(string applicationUserId)
+        {
+            var appUser = await dbContext.ApplicationUsers
+                .SingleOrDefaultAsync(u => u.Id == applicationUserId);
+
+            return appUser?.DomainUserGuid != null;
+        }
         public async Task<ApplicationUser?> GetUserBySubjectId(string subjectId) =>
             await dbContext.ApplicationUsers.SingleOrDefaultAsync(u => u.Id == subjectId);
-        public async Task CreateNewProducer(Producer producerProfile)
-        {
-            dbContext.Producers.Add(producerProfile);
-            await dbContext.SaveChangesAsync();
-        }
+
+        public async Task<ApplicationUser?> GetUserByEmailAsync(string emailNormalized) =>
+            await dbContext.ApplicationUsers.SingleOrDefaultAsync(u => u.NormalizedEmail == emailNormalized);
+
         public async Task CreateNewUser(DomainUser newUser)
         {
             dbContext.DomainUsers.Add(newUser);
@@ -30,27 +39,6 @@ namespace Backend.Repositories
         public Task DeleteUser(string subjectId) => throw new NotImplementedException();
         public Task<PublicUserInfoDto> GetPublicUserInfo(Guid userGuid) => throw new NotImplementedException();
         public Task UpdateUserDetails(CreateOrUpdateUserDTO userProfile) => throw new NotImplementedException();
-        public async Task CreateDomainAndApplicationUser(DomainUser newDomainUser, ApplicationUser newApplicationUser)
-        {
-            try
-            {
-                await dbContext.Database.BeginTransactionAsync();
-                
-                if (newDomainUser.GetType() == typeof(DomainUser))
-                    dbContext.DomainUsers.Add(newDomainUser);
-                else
-                    dbContext.Producers.Add((Producer)newDomainUser);
 
-                dbContext.ApplicationUsers.Add(newApplicationUser);
-
-                await dbContext.SaveChangesAsync();
-                await dbContext.Database.CommitTransactionAsync();
-            }
-            catch
-            {
-                await dbContext.Database.RollbackTransactionAsync();
-                throw;
-            }
-        }
     }
 }

@@ -4,5 +4,7 @@ using Microsoft.AspNetCore.Identity;
 public class ApplicationUser : IdentityUser
 {
     [MaxLength(36)]
-    public required string DomainUserGuid { get; set; }
+    public string? DomainUserGuid { get; set; }
+
+    public DomainUser? DomainUser { get; set; }
 }

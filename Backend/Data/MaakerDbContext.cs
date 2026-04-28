@@ -1,10 +1,11 @@
 namespace Maaker.Data;
 
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 
-public partial class MaakerDbContext : DbContext
+public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
 {
     public MaakerDbContext() { }
 
@@ -63,8 +64,7 @@ public partial class MaakerDbContext : DbContext
             entity.Property(u => u.Email).HasMaxLength(256);
 
             entity.Property(u => u.DomainUserGuid)
-                  .HasMaxLength(36)
-                  .IsRequired();
+                  .HasMaxLength(36);
         });
 
         // =========================
@@ -74,7 +74,7 @@ public partial class MaakerDbContext : DbContext
         {
             entity.HasKey(u => u.UserGuid);
 
-            entity.Property(u => u.DisplayName).HasMaxLength(100);
+            entity.Property(u => u.DisplayName).HasMaxLength(100).HasDefaultValue("");
             entity.Property(u => u.FirstName).HasMaxLength(100);
             entity.Property(u => u.LastName).HasMaxLength(100);
         });

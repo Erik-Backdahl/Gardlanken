@@ -6,7 +6,7 @@ public class DomainUser
     [MaxLength(36)]
     public required string UserGuid { get; set; } = Guid.NewGuid().ToString();
     [MaxLength(100)]
-    public required string DisplayName { get; set; }
+    public required string DisplayName { get; set; } = "";
     [MaxLength(100)]
     public required string FirstName { get; set; }
     [MaxLength(100)]
