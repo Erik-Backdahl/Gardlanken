@@ -14,7 +14,9 @@ namespace Backend.EndpointMappings
                     return Results.Unauthorized();
                 }
                 var userGuid = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                var checkout = await checkoutService.GetByUserGuidAsync(userGuid);
+                if (userGuid == null)
+                    return Results.BadRequest("No user Guid in claims");
+                var checkout = await checkoutService.GetOrCreateAsync(userGuid);
                 if (checkout != null)
                 {
                     return Results.Ok(checkout);
