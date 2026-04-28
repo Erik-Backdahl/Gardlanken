@@ -28,9 +28,9 @@ services:
       - ASPNETCORE_URLS=http://+:5000
       - Kestrel__Endpoints__Https__Url=http://+:5000
       - ASPNETCORE_HTTPS_PORT=
-      - SA_PASSWORD=${SA_PASSWORD}
-      - Authentication__Google__ClientId=${Authentication__Google__ClientId}
-      - Authentication__Google__ClientSecret=${Authentication__Google__ClientSecret}
+      - SA_PASSWORD="${SA_PASSWORD}"
+      - Authentication__Google__ClientId="${Authentication__Google__ClientId}"
+      - Authentication__Google__ClientSecret="${Authentication__Google__ClientSecret}"
       - Jwt__Secret=${Jwt__Secret}
       - Jwt__Issuer=${Jwt__Issuer}
       - Jwt__Audience=${Jwt__Audience}

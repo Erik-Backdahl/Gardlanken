@@ -1,12 +1,10 @@
 namespace Maaker.Data;
 
-using Backend.Models;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 
-public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
+public partial class MaakerDbContext : DbContext
 {
     public MaakerDbContext() { }
 
@@ -23,8 +21,6 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
     public virtual DbSet<Review> Reviews { get; set; } = null!;
     public virtual DbSet<MapElement> MapElements { get; set; } = null!;
     public virtual DbSet<FollowProducer> Follows { get; set; } = null!;
-    public virtual DbSet<Checkout> Checkouts { get; set; } = null!;
-    public virtual DbSet<CheckoutItem> CheckoutItems { get; set; } = null!;
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -67,7 +63,8 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(u => u.Email).HasMaxLength(256);
 
             entity.Property(u => u.DomainUserGuid)
-                  .HasMaxLength(36);
+                  .HasMaxLength(36)
+                  .IsRequired();
         });
 
         // =========================
@@ -77,7 +74,7 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
         {
             entity.HasKey(u => u.UserGuid);
 
-            entity.Property(u => u.DisplayName).HasMaxLength(100).HasDefaultValue("");
+            entity.Property(u => u.DisplayName).HasMaxLength(100);
             entity.Property(u => u.FirstName).HasMaxLength(100);
             entity.Property(u => u.LastName).HasMaxLength(100);
         });
@@ -232,37 +229,6 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
             entity.HasOne(r => r.TargetNavigation)
                   .WithMany(p => p.ReceivedReviews)
                   .HasForeignKey(r => r.ProducerGuid)
-                  .OnDelete(DeleteBehavior.Restrict);
-        });
-
-        modelBuilder.Entity<Checkout>(entity =>
-        {
-            entity.ToTable("Checkouts");
-            entity.HasKey(c => c.CheckoutGuid);
-
-            entity.HasOne(c => c.User)
-                  .WithMany() // or .WithOne(u => u.Checkout) if you add nav on User
-                  .HasForeignKey(c => c.UserGuid)
-                  .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasMany(c => c.Items)
-                  .WithOne(i => i.Checkout)
-                  .HasForeignKey(i => i.CheckoutGuid)
-                  .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<CheckoutItem>(entity =>
-        {
-            entity.ToTable("CheckoutItems");
-            entity.HasKey(ci => ci.CheckoutItemGuid);
-
-            entity.HasIndex(ci => new { ci.CheckoutGuid, ci.ProductGuid }).IsUnique();
-
-            entity.Property(ci => ci.Quantity).IsRequired();
-
-            entity.HasOne(ci => ci.Product)
-                  .WithMany() // or .WithMany(p => p.CheckoutItems) if you add nav on Product
-                  .HasForeignKey(ci => ci.ProductGuid)
                   .OnDelete(DeleteBehavior.Restrict);
         });
     }
