@@ -25,4 +25,5 @@ public class Product
     public string? Note { get; set; }
 
     public bool InStock { get; set; } = true;
+    public required string Quantity { get; set; }
 }
