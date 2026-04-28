@@ -26,6 +26,7 @@ services:
     image: ${CI_REGISTRY_IMAGE}/backend:${image_tag}
     networks:
       - traefik-public
+      - internal
     environment:
       - ASPNETCORE_ENVIRONMENT=Docker
       - ASPNETCORE_URLS=http://+:5000
@@ -60,7 +61,7 @@ services:
   db:
     image: mcr.microsoft.com/mssql/server:2025-latest
     networks:
-      - traefik-public
+      - internal
     environment:
       - ACCEPT_EULA=Y
       - SA_PASSWORD=${SA_PASSWORD}
@@ -73,6 +74,6 @@ services:
 networks:
   traefik-public:
     external: true
-
-volumes:
-  db-data:
+  internal:
+      driver: overlay
+      internal: true

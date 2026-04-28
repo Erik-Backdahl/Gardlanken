@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 import Button from "../Button/ButtonEmpty";
 import styled from "styled-components";
 
+
 const NavMenu = styled.nav`
   background: var(--color-secondary);
   width: 100%;
@@ -27,26 +28,6 @@ export default function NavigationMenu() {
         <li>
           <NavLink to="auth/logga-in">
             <Button>Logga in</Button>
-          </NavLink>
-        </li>
-        <li>
-          <NavLink to="/">
-            <Button>Handla</Button>
-          </NavLink>
-        </li>
-        <li>
-          <NavLink to="/">
-            <Button>Produkter</Button>
-          </NavLink>
-        </li>
-        <li>
-          <NavLink to="/">
-            <Button>Producenter</Button>
-          </NavLink>
-        </li>
-        <li>
-          <NavLink to="/">
-            <Button>REKO-ringar</Button>
           </NavLink>
         </li>
         <li>
