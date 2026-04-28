@@ -11,7 +11,7 @@ public class UserMapping
     {
         app.MapGet("/profile/{guid}", async (HttpContext context, UserManager<ApplicationUser> userManager) =>
         {
-            
+
         });
     }
 }
