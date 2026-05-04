@@ -10,22 +10,19 @@ services:
         - "traefik.enable=true"
         - "traefik.constraint-label=traefik-public"
         - "traefik.swarm.network=traefik-public"
-        # HTTP -> HTTPS Redirect
         - "traefik.http.routers.${stack_name}-http.rule=Host(`${stack_name}.doe25.swarm.chas-lab.dev`)"
         - "traefik.http.routers.${stack_name}-http.entrypoints=http"
         - "traefik.http.routers.${stack_name}-http.middlewares=https-redirect"
-        # HTTPS Router
         - "traefik.http.routers.${stack_name}-https.rule=Host(`${stack_name}.doe25.swarm.chas-lab.dev`)"
         - "traefik.http.routers.${stack_name}-https.entrypoints=https"
         - "traefik.http.routers.${stack_name}-https.tls=true"
         - "traefik.http.routers.${stack_name}-https.tls.certresolver=le"
-        # Port 80 Nginx
         - "traefik.http.services.${stack_name}.loadbalancer.server.port=80"
-
   backend:
     image: ${CI_REGISTRY_IMAGE}/backend:${image_tag}
     networks:
       - traefik-public
+      - internal
     environment:
       - ASPNETCORE_ENVIRONMENT=Docker
       - ASPNETCORE_URLS=http://+:5000
@@ -45,22 +42,18 @@ services:
         - "traefik.enable=true"
         - "traefik.constraint-label=traefik-public"
         - "traefik.swarm.network=traefik-public"
-        # API HTTP -> HTTPS Redirect
         - "traefik.http.routers.${stack_name}-api-http.rule=Host(`api.${stack_name}.doe25.swarm.chas-lab.dev`)"
         - "traefik.http.routers.${stack_name}-api-http.entrypoints=http"
         - "traefik.http.routers.${stack_name}-api-http.middlewares=https-redirect"
-        # API HTTPS Router
         - "traefik.http.routers.${stack_name}-api-https.rule=Host(`api.${stack_name}.doe25.swarm.chas-lab.dev`)"
         - "traefik.http.routers.${stack_name}-api-https.entrypoints=https"
         - "traefik.http.routers.${stack_name}-api-https.tls=true"
         - "traefik.http.routers.${stack_name}-api-https.tls.certresolver=le"
-        # Backend port
         - "traefik.http.services.${stack_name}-api.loadbalancer.server.port=5000"
-
   db:
     image: mcr.microsoft.com/mssql/server:2025-latest
     networks:
-      - traefik-public
+      - internal
     environment:
       - ACCEPT_EULA=Y
       - SA_PASSWORD=${SA_PASSWORD}
@@ -69,10 +62,12 @@ services:
     deploy:
       mode: replicated
       replicas: 1
-
 networks:
   traefik-public:
     external: true
-
+  internal:
+    driver: overlay
+    internal: true
 volumes:
   db-data:
+    driver: local
