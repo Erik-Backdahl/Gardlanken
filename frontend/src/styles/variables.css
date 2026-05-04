@@ -43,18 +43,19 @@
   /*Box variables*/
   /*Used as values for the following CSS properties: gap, padding, and margin*/
   --box-spacing-xs: 0.25rem;
-  --box-spacing-s:  0.5rem;
-  --box-spacing-m:  1rem;
-  --box-spacing-l:  2rem;
+  --box-spacing-s: 0.5rem;
+  --box-spacing-m: 1rem;
+  --box-spacing-l: 2rem;
   --box-spacing-xl: 4rem;
   --box-spacing-xxl: 8rem;
 
   /*Colour variables*/
   /*Used for colouring everything*/
-  --color-primary: rgb(191, 79, 116);
-  --color-secondary: rgb(34, 34, 180);
-  --color-tertiary: rgb(255, 215, 0);
-  --color-accent: rgb(222, 16, 119);
+  --color-primary: #637c63;
+  --color-secondary: #354c3c;
+  --color-tertiary: rgb(196, 208, 195);
+  --color-accent: rgb(6, 68, 24);
+  --color-text: #000000;
   --color-white: white;
   --color-black: black;
   /*Default value, light mode*/
@@ -76,6 +77,19 @@
   --background-modifier-hover: var(--color-red);
   --background-modifier-border: var(--color-green);
 
+
+
   /*Used for useWindowSize hook, maybe, haven't tested it.*/
   --screen-width-desktop: 600px;
+}
+
+.dark {
+  /*Used for colouring dark mode, if implemented. */
+  --color-primary: #355d35;
+  --color-secondary: #1f2a23;
+  --color-tertiary: #2e3a30;
+  --color-accent: #78bc81;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-text: #ffffff;
 }
