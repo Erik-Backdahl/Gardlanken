@@ -77,7 +77,3 @@ networks:
   internal:
       driver: overlay
       internal: true
-
- volumes:
-    db-data:
-      driver: local
