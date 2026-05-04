@@ -9,34 +9,37 @@ stages:
 
 docker-build-backend:
   stage: build
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH'
   image: docker:29
-  variables:
-    IMAGE_TAG: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_REF_SLUG
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    - docker build -t $IMAGE_TAG ./Backend
-    - docker push $IMAGE_TAG
-
+    - |
+      if [ "$CI_COMMIT_REF_NAME" = "$CI_DEFAULT_BRANCH" ]; then
+        export image_tag="latest"
+      else
+        export image_tag="$CI_COMMIT_REF_SLUG"
+      fi
+      docker buildx build --push \
+        -t $CI_REGISTRY_IMAGE/backend:$image_tag \
+        --cache-from $CI_REGISTRY_IMAGE/backend:latest \
+        ./Backend
 
 docker-build-frontend:
   stage: build
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH'
   image: docker:29
-  variables:
-    IMAGE_TAG: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_REF_SLUG
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    - docker build -t $IMAGE_TAG ./frontend
-    - docker push $IMAGE_TAG
-
-
+    - |
+      if [ "$CI_COMMIT_REF_NAME" = "$CI_DEFAULT_BRANCH" ]; then
+        export image_tag="latest"
+      else
+        export image_tag="$CI_COMMIT_REF_SLUG"
+      fi
+      docker buildx build --push \
+        -t $CI_REGISTRY_IMAGE/frontend:$image_tag \
+        --cache-from $CI_REGISTRY_IMAGE/frontend:latest \
+        ./frontend
 sast:
   stage: test
 

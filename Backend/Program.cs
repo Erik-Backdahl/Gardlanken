@@ -1,15 +1,19 @@
 using System.Security.Claims;
+using System.Text;
 using Azure.Core;
 using Azure.Messaging;
 using Backend.Repositories;
 using Backend.Repositories.IRepositories;
+using Backend.Services;
 using Backend.Services.IServices;
 using DotNetEnv;
 using Maaker.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 
 namespace Maaker
@@ -49,15 +53,15 @@ namespace Maaker
             });
 
             builder.Services.AddCors(options =>
-        {
-            options.AddPolicy("ReactAppCors", policy =>
             {
-                policy.WithOrigins("http://localhost:5173")
-                    .AllowAnyMethod()
-                    .AllowAnyHeader()
-                    .AllowCredentials();
+                options.AddPolicy("ReactAppCors", policy =>
+                {
+                    policy.WithOrigins("http://localhost:5173")
+                        .AllowAnyMethod()
+                        .AllowAnyHeader()
+                        .AllowCredentials();
+                });
             });
-        });
 
             builder.Services.AddDbContext<MaakerDbContext>(options =>
             {
@@ -65,19 +69,39 @@ namespace Maaker
             });
 
 
+            // Remove this block entirely:
+            // builder.Services.AddAuthentication(options => { ... }).AddGoogle(...)
+
+            // Replace with:
             builder.Services.AddAuthentication(options =>
             {
-                options.DefaultScheme = IdentityConstants.ApplicationScheme;
-                options.DefaultChallengeScheme = GoogleDefaults.AuthenticationScheme;
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = builder.Configuration["Jwt:Issuer"],
+                    ValidAudience = builder.Configuration["Jwt:Audience"],
+                    IssuerSigningKey = new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Secret"]!))
+                };
             })
             .AddGoogle(googleOptions =>
             {
                 googleOptions.ClientId = builder.Configuration["Authentication:Google:ClientId"];
                 googleOptions.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
                 googleOptions.SaveTokens = true;
-
-                googleOptions.SignInScheme = IdentityConstants.ApplicationScheme; // 🔥 match Identity
+                googleOptions.SignInScheme = IdentityConstants.ExternalScheme;
             });
+
+            // Register the token service
+            builder.Services.AddScoped<ITokenService, TokenService>();
 
             builder.Services.AddAuthorization();
 
@@ -89,6 +113,7 @@ namespace Maaker
                 options.Password.RequireLowercase = true;
                 options.Password.RequireUppercase = true;
                 options.Password.RequiredLength = 8;
+                options.Password.RequireNonAlphanumeric = false;
 
                 // Lockout settings
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
@@ -103,6 +128,8 @@ namespace Maaker
             // Register services
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<ICheckoutRepository, CheckoutRepository>();
+            builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 
 
             var app = builder.Build();
@@ -157,8 +184,8 @@ namespace Maaker
 
             app.UseRouting();
 
-            app.UseHttpsRedirection();
             app.UseCors("ReactAppCors");
+            app.UseHttpsRedirection();
             app.UseAuthentication();
             app.UseAuthorization();
 

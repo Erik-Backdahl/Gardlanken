@@ -1,104 +1,138 @@
 using System.Security.Claims;
 using Backend.DTOs;
-using Backend.Repositories.IRepositories;
 using Backend.Services.IServices;
-using Backend.DTOs;
-using Backend.Repositories.IRepositories;
-using Backend.Services.IServices;
-using Maaker.Data;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Google;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.Data;
 
 public class AuthenticationMapping
 {
     public static void ConfigureEndpoints(WebApplication app)
     {
-        app.MapGet("/claims", async (HttpContext httpContext) =>
+        app.MapPost("/login", async (
+            HttpContext httpContext,
+            UserManager<ApplicationUser> userManager,
+            SignInManager<ApplicationUser> signInManager,
+            ITokenService tokenService) =>
         {
-            if (!httpContext.User.Identity?.IsAuthenticated ?? true)
-            {
-                return Results.Unauthorized();
-            }
-            var claims = httpContext.User.Claims
-            .Select(c => new
-            {
-                Type = c.Type,
-                Value = c.Value
-            });
+            var form = await httpContext.Request.ReadFromJsonAsync<LoginRequest>();
+            if (form == null) return Results.BadRequest("Invalid request");
 
-            return Results.Ok(claims);
-        });
-        app.MapGet("/claims", async (HttpContext httpContext) =>
-        {
-            if (!httpContext.User.Identity?.IsAuthenticated ?? true)
-            {
-                return Results.Unauthorized();
-            }
-            var claims = httpContext.User.Claims
-            .Select(c => new
-            {
-                Type = c.Type,
-                Value = c.Value
-            });
+            var user = await userManager.FindByEmailAsync(form.Email);
+            if (user == null) return Results.Unauthorized();
 
-            return Results.Ok(claims);
-        });
-        app.MapGet("/login", async (HttpContext context) =>
-        {
-            await context.ChallengeAsync(GoogleDefaults.AuthenticationScheme,
-                new AuthenticationProperties { RedirectUri = "/me" });
+            var result = await signInManager.CheckPasswordSignInAsync(
+                user, form.Password, lockoutOnFailure: true);
+
+            if (!result.Succeeded) return Results.Unauthorized();
+
+            var roles = await userManager.GetRolesAsync(user);
+            var token = tokenService.GenerateToken(user, roles);
+
+            return Results.Ok(new { token });
         });
 
-        app.MapPost("/create-user", async (CreateOrUpdateUserDTO userDetails, IUserService userService, HttpContext httpContext) =>
+        // /register — replace SignInAsync with token return
+        app.MapPost("/register", async (
+            RegisterUserDTO request,
+            UserManager<ApplicationUser> userManager,
+            ITokenService tokenService,
+            IUserService userService) =>
         {
-            if (!httpContext.User.Identity?.IsAuthenticated ?? true)
-                return Results.Unauthorized();
+            var existing = await userManager.FindByEmailAsync(request.Email);
+            if (existing != null) return Results.Conflict("User already exists");
 
-            try
-            {
-                var nameIdentifier = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                if (nameIdentifier == null)
-                    return Results.BadRequest("No userIdentifier in claims");
-                var name = httpContext.User.FindFirst(ClaimTypes.Name)?.Value;
+            var user = new ApplicationUser { UserName = request.Email, Email = request.Email };
+            var createResult = await userManager.CreateAsync(user, request.Password);
 
-                if (name == null)
-                    return Results.BadRequest("No name in claims");
+            if (!createResult.Succeeded)
+                return Results.BadRequest(createResult.Errors);
 
-                var email = httpContext.User.FindFirst(ClaimTypes.Email)?.Value;
-                if (email == null)
-                    return Results.BadRequest("No email in claims");
-
-
-                var applicationUserDetails = new PrivateUserInfoDTO
+            await userService.CreateDomainUserForApplicationUserAsync(
+                user,
+                new CreateOrUpdateUserDTO
                 {
-                    NameIdentifier = nameIdentifier,
-                    Name = name,
-                    Email = email,
-                    Password = userDetails.password
-                };
-                userDetails.password = null;
+                    DisplayName = request.DisplayName,
+                    FirstName = request.FirstName ?? "",
+                    LastName = request.LastName ?? ""
+                },
+                user.Id
+            );
 
-                await userService.CreateDomainAndApplicationUserAsync(userDetails, applicationUserDetails);
-                return Results.Created();
-            }
-            catch (InvalidOperationException ex)
-            {
-                return Results.Conflict(ex.Message);
-            }
-            catch (Exception ex)
-            {
-                return Results.Problem(ex.Message);
-            }
+            var roles = await userManager.GetRolesAsync(user);
+            var token = tokenService.GenerateToken(user, roles);
+
+            return Results.Ok(new { token }); // Return token instead of signing in
         });
 
-
-        app.MapGet("/test-access", (HttpContext context) =>
+        app.MapGet("/login/oauth/google", async (HttpContext httpContext) =>
         {
-            if (!context.User.Identity?.IsAuthenticated ?? true)
+            await httpContext.ChallengeAsync(GoogleDefaults.AuthenticationScheme,
+                new AuthenticationProperties { RedirectUri = "/login/oauth/google/callback" });
+        });
+
+        app.MapGet("/login/oauth/google/callback", async (
+            HttpContext httpContext,
+            UserManager<ApplicationUser> userManager,
+            ITokenService tokenService,
+            IUserService userService) =>
+        {
+            var result = await httpContext.AuthenticateAsync(IdentityConstants.ExternalScheme);
+
+            if (!result.Succeeded)
                 return Results.Unauthorized();
 
-            var claims = context.User.Claims
+            var email = result.Principal.FindFirst(ClaimTypes.Email)?.Value;
+            var googleId = result.Principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var name = result.Principal.FindFirst(ClaimTypes.Name)?.Value;
+
+            if (email == null || googleId == null)
+                return Results.BadRequest("Missing Google claims");
+
+            var user = await userManager.FindByEmailAsync(email);
+            bool isNewUser = user == null;
+
+            if (isNewUser)
+            {
+                user = new ApplicationUser { UserName = email, Email = email };
+                var createResult = await userManager.CreateAsync(user);
+                if (!createResult.Succeeded)
+                    return Results.BadRequest(createResult.Errors);
+            }
+
+            await userManager.AddLoginAsync(user, new UserLoginInfo("Google", googleId, "Google"));
+
+            // ✅ Check if domain user exists separately, not just isNewUser
+            var domainUserExists = await userService.DomainUserExistsAsync(user.Id);
+
+            if (!domainUserExists)
+            {
+                await userService.CreateDomainUserForApplicationUserAsync(
+                    user,
+                    new CreateOrUpdateUserDTO
+                    {
+                        FirstName = name ?? "",
+                        LastName = "",
+                        DisplayName = name ?? email
+                    },
+                    user.Id
+                );
+            }
+
+            // Generate JWT and redirect to frontend
+            var roles = await userManager.GetRolesAsync(user);
+            var token = tokenService.GenerateToken(user, roles);
+
+            return Results.Redirect($"http://localhost:5173/oauth/callback?token={token}");
+        });
+
+        app.MapGet("/test-access", (HttpContext httpContext) =>
+        {
+            if (!httpContext.User.Identity?.IsAuthenticated ?? true)
+                return Results.Unauthorized();
+
+            var claims = httpContext.User.Claims
                 .Select(c => new { c.Type, c.Value });
 
             return Results.Ok(claims);
