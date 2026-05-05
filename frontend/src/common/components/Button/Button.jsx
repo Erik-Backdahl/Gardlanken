@@ -1,29 +1,112 @@
 import styled from "styled-components";
 
 const Btn = styled.button`
-  border-radius: var(--border-radius-button);
-  border: 2px solid var(--color-primary);
-  background: ${(props) => (props.primary ? "var(--color-primary)" : "var(--color-white)")};
-  color: ${(props) => (props.primary ? "var(--color-white)" : "var(--color-primary)")};
   cursor: pointer;
-  padding: var(--box-spacing-xs) var(--box-spacing-m);
+  border: none;
+  min-height: 24px;
+  min-width: 24px;
+  height: ${(props) => (props.$stretch ? "100%" : "initial")};
+  width: ${(props) => (props.$stretch ? "100%" : "initial")};
 
-  &:not(:disabled):hover {
-    {/* Styling when button is not disabled */}
-    background: ${(props) => (props.primary ? "var(--color-white)" : "var(--color-accent)")};
-    color: ${(props) => (props.primary ? "var(--color-accent)" : "var(--color-white)")};
-  }
+  padding: var(--box-spacing-xs) var(--box-spacing-s);
+  color: ${(props) =>
+    (props.$variant === undefined && "var(--color-primary)") ||
+    (props.$variant === "transparent" && "var(--color-text)") ||
+    (props.$variant === "primary" && "var(--color-white)")};
 
-  &:disabled {
-    {/* Styling when button is disabled */}
+  background: ${(props) =>
+    (props.$variant === undefined && "var(--color-white)") ||
+    (props.$variant === "transparent" && "none") ||
+    (props.$variant === "primary" && "var(--color-primary)")};
+
+  outline: ${(props) =>
+    (props.$variant === undefined && "2px solid var(--color-primary)") ||
+    (props.$variant === "transparent" && "none") ||
+    (props.$variant === "primary" && "2px solid var(--color-primary)")};
+
+  border-radius: ${(props) => (props.$corner ? "4px" : "var(--border-radius-button)")};
+
+&:disabled {
+    {/* Button styling when disabled */}
     cursor: default;
     opacity: 0.55;
   }
+
+  &:not(:disabled):hover {
+    {/* Mouse hover styling when button is not disabled */}
+    color: ${(props) =>
+      (props.$variant === undefined && "var(--color-white)") ||
+      (props.$variant === "transparent" && "var(--color-text); text-decoration: underline") ||
+      (props.$variant === "primary" && "var(--color-primary)")};
+
+    background: ${(props) =>
+      (props.$variant === undefined && "var(--color-primary)") ||
+      (props.$variant === "transparent" && "none") ||
+      (props.$variant === "primary" && "var(--color-white)")};
+
+    ${(props) => props.$variant === "primary" && "outline: 2px solid var(--color-primary);"}
+  }
+
+  &:not(:disabled):active {
+    {/* Styling when button is clicked */}
+
+    color: ${(props) =>
+      (props.$variant === undefined && "var(--color-accent)") ||
+      (props.$variant === "transparent" && "var(--color-text-alt); text-decoration: underline") ||
+      (props.$variant === "primary" && "var(--color-accent)")};
+
+    background: ${(props) =>
+      (props.$variant === undefined && "var(--color-primary)") ||
+      (props.$variant === "transparent" && "none") ||
+      (props.$variant === "primary" && "var(--color-white)")};
+
+    ${(props) => props.$variant === "primary" && "outline: 2px solid var(--color-primary);"}
+  }
 `;
 
-export default function Button({ $filled, onClick, disabled, children }) {
+/**
+ * Standard button component.
+ * @param {*} $variant Applies alternate stylings to the {@linkcode Button}.
+ * - Default — Simple background with coloured border.
+ * - `$variant="transparent"` — No border or background colour.
+ * - `$variant="primary"` — Single saturated colour, no border.
+ * @param {*} $corner If set, disables rounded corners.
+ * @param {*} $stretch If set, {@linkcode Button} will fill up available space inside the parent element.
+ * @param {*} disabled if set, prevents user from tabbing or clicking the {@linkcode Button}.
+ * @example
+ * // This example shows a button that is disabled as long as `valid` returns false.
+ * let valid = false;
+ * <Button disabled={!valid ? true : false}></Button>
+ * @param {*} className Set this components HTML class.
+ * @param {*} id Set this component's HTML id.
+ * @param {*} onClick Defines a hook or function to be called when {@linkcode Button} is clicked.
+ * @example
+ * // Creating a toggle light/dark mode button.
+ * <Button onClick={() => setDarkMode(!dark)} >
+ * @param {*} children An array that is nestled between {@linkcode Button} tags.
+ * @example
+ * <Button>I am a child element</Button>
+ */
+export default function Button({
+  $corner,
+  $stretch,
+  $variant,
+  className,
+  disabled,
+  id,
+  onClick,
+  children,
+}) {
   return (
-    <Btn primary={$filled ? true : undefined} onClick={onClick} disabled={disabled}>
+    <Btn
+      $corner={$corner}
+      $stretch={$stretch}
+      $variant={$variant}
+      className={className}
+      disabled={disabled}
+      id={id}
+      onClick={onClick}
+    >
       {children}
     </Btn>
   );

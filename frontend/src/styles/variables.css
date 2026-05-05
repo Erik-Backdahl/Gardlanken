@@ -4,8 +4,10 @@
 */
 :root {
   /*Font variables*/
-  /*Used for editing font sizes*/
-  --font-text: Helvetica;
+  /*Font families*/
+  --font-text: Helvetica, sans-serif;
+  --font-title: Helvetica, sans-serif;
+
 
   /*Font storlekar*/
   --font-size-s: 14px;
@@ -21,7 +23,7 @@
 
   /*Border variables*/
   /*Used for border radius*/
-  --border-radius-button: 100px;
+  --border-radius-button: 16px;
 
   /*Used for border styling*/
   --border-default: 1px solid var(--color-primary);
@@ -56,6 +58,7 @@
   --color-tertiary: rgb(196, 208, 195);
   --color-accent: rgb(6, 68, 24);
   --color-text: #000000;
+  --color-text-alt: #ffffff;
   --color-white: white;
   --color-black: black;
   /*Default value, light mode*/
@@ -79,8 +82,6 @@
 
 
 
-  /*Used for useWindowSize hook, maybe, haven't tested it.*/
-  --screen-width-desktop: 600px;
 }
 
 .dark {
@@ -89,7 +90,6 @@
   --color-secondary: #1f2a23;
   --color-tertiary: #2e3a30;
   --color-accent: #78bc81;
-  --color-white: #ffffff;
-  --color-black: #000000;
   --color-text: #ffffff;
+  --color-text-alt: #000000;
 }
