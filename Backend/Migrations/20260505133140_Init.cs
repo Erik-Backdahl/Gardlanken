@@ -164,7 +164,25 @@ namespace Backend.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "FollowPlaceOfBusiness",
+                name: "Checkouts",
+                columns: table => new
+                {
+                    CheckoutGuid = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    UserGuid = table.Column<string>(type: "nvarchar(36)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Checkouts", x => x.CheckoutGuid);
+                    table.ForeignKey(
+                        name: "FK_Checkouts_Users_UserGuid",
+                        column: x => x.UserGuid,
+                        principalTable: "Users",
+                        principalColumn: "UserGuid",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "FollowPlaceOfBusinesses",
                 columns: table => new
                 {
                     FollowGuid = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: false),
@@ -173,15 +191,15 @@ namespace Backend.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_FollowPlaceOfBusiness", x => x.FollowGuid);
+                    table.PrimaryKey("PK_FollowPlaceOfBusinesses", x => x.FollowGuid);
                     table.ForeignKey(
-                        name: "FK_FollowPlaceOfBusiness_PlaceOfBusinesses_FollowedId",
+                        name: "FK_FollowPlaceOfBusinesses_PlaceOfBusinesses_FollowedId",
                         column: x => x.FollowedId,
                         principalTable: "PlaceOfBusinesses",
                         principalColumn: "PlaceOfBusinessGuid",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_FollowPlaceOfBusiness_Users_OriginGuid",
+                        name: "FK_FollowPlaceOfBusinesses_Users_OriginGuid",
                         column: x => x.OriginGuid,
                         principalTable: "Users",
                         principalColumn: "UserGuid",
@@ -235,14 +253,14 @@ namespace Backend.Migrations
                 columns: table => new
                 {
                     AdminsUserGuid = table.Column<string>(type: "nvarchar(36)", nullable: false),
-                    RekoRing1PlaceOfBusinessGuid = table.Column<string>(type: "nvarchar(36)", nullable: false)
+                    CurrentAdminPlaceOfBusinessGuid = table.Column<string>(type: "nvarchar(36)", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_DomainUserRekoRing", x => new { x.AdminsUserGuid, x.RekoRing1PlaceOfBusinessGuid });
+                    table.PrimaryKey("PK_DomainUserRekoRing", x => new { x.AdminsUserGuid, x.CurrentAdminPlaceOfBusinessGuid });
                     table.ForeignKey(
-                        name: "FK_DomainUserRekoRing_RekoRings_RekoRing1PlaceOfBusinessGuid",
-                        column: x => x.RekoRing1PlaceOfBusinessGuid,
+                        name: "FK_DomainUserRekoRing_RekoRings_CurrentAdminPlaceOfBusinessGuid",
+                        column: x => x.CurrentAdminPlaceOfBusinessGuid,
                         principalTable: "RekoRings",
                         principalColumn: "PlaceOfBusinessGuid",
                         onDelete: ReferentialAction.Cascade);
@@ -344,11 +362,11 @@ namespace Backend.Migrations
                 columns: table => new
                 {
                     ProducersUserGuid = table.Column<string>(type: "nvarchar(36)", nullable: false),
-                    RekoRingPlaceOfBusinessGuid = table.Column<string>(type: "nvarchar(36)", nullable: false)
+                    RekoRingsPlaceOfBusinessGuid = table.Column<string>(type: "nvarchar(36)", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ProducerRekoRing", x => new { x.ProducersUserGuid, x.RekoRingPlaceOfBusinessGuid });
+                    table.PrimaryKey("PK_ProducerRekoRing", x => new { x.ProducersUserGuid, x.RekoRingsPlaceOfBusinessGuid });
                     table.ForeignKey(
                         name: "FK_ProducerRekoRing_Producers_ProducersUserGuid",
                         column: x => x.ProducersUserGuid,
@@ -356,8 +374,8 @@ namespace Backend.Migrations
                         principalColumn: "UserGuid",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_ProducerRekoRing_RekoRings_RekoRingPlaceOfBusinessGuid",
-                        column: x => x.RekoRingPlaceOfBusinessGuid,
+                        name: "FK_ProducerRekoRing_RekoRings_RekoRingsPlaceOfBusinessGuid",
+                        column: x => x.RekoRingsPlaceOfBusinessGuid,
                         principalTable: "RekoRings",
                         principalColumn: "PlaceOfBusinessGuid",
                         onDelete: ReferentialAction.Cascade);
@@ -374,7 +392,8 @@ namespace Backend.Migrations
                     PriceSek = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     CategoryId = table.Column<int>(type: "int", nullable: false),
                     Note = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    InStock = table.Column<bool>(type: "bit", nullable: false)
+                    InStock = table.Column<bool>(type: "bit", nullable: false),
+                    Quantity = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -418,11 +437,37 @@ namespace Backend.Migrations
                         column: x => x.OriginGuid,
                         principalTable: "Users",
                         principalColumn: "UserGuid",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
-                name: "OngoingOrder",
+                name: "CheckoutItems",
+                columns: table => new
+                {
+                    CheckoutItemGuid = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CheckoutGuid = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    ProductGuid = table.Column<string>(type: "nvarchar(36)", nullable: false),
+                    Quantity = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CheckoutItems", x => x.CheckoutItemGuid);
+                    table.ForeignKey(
+                        name: "FK_CheckoutItems_Checkouts_CheckoutGuid",
+                        column: x => x.CheckoutGuid,
+                        principalTable: "Checkouts",
+                        principalColumn: "CheckoutGuid",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_CheckoutItems_Products_ProductGuid",
+                        column: x => x.ProductGuid,
+                        principalTable: "Products",
+                        principalColumn: "ProductGuid",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "OngoingOrders",
                 columns: table => new
                 {
                     OngoingOrderGuid = table.Column<string>(type: "nvarchar(36)", maxLength: 36, nullable: false),
@@ -434,25 +479,25 @@ namespace Backend.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_OngoingOrder", x => x.OngoingOrderGuid);
+                    table.PrimaryKey("PK_OngoingOrders", x => x.OngoingOrderGuid);
                     table.ForeignKey(
-                        name: "FK_OngoingOrder_Producers_ProducerGuid",
+                        name: "FK_OngoingOrders_Producers_ProducerGuid",
                         column: x => x.ProducerGuid,
                         principalTable: "Producers",
                         principalColumn: "UserGuid",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_OngoingOrder_Products_ProductGuid",
+                        name: "FK_OngoingOrders_Products_ProductGuid",
                         column: x => x.ProductGuid,
                         principalTable: "Products",
                         principalColumn: "ProductGuid",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_OngoingOrder_Users_UserGuid",
+                        name: "FK_OngoingOrders_Users_UserGuid",
                         column: x => x.UserGuid,
                         principalTable: "Users",
                         principalColumn: "UserGuid",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateIndex(
@@ -500,18 +545,35 @@ namespace Backend.Migrations
                 filter: "[NormalizedUserName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
-                name: "IX_DomainUserRekoRing_RekoRing1PlaceOfBusinessGuid",
-                table: "DomainUserRekoRing",
-                column: "RekoRing1PlaceOfBusinessGuid");
+                name: "IX_CheckoutItems_CheckoutGuid_ProductGuid",
+                table: "CheckoutItems",
+                columns: new[] { "CheckoutGuid", "ProductGuid" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_FollowPlaceOfBusiness_FollowedId",
-                table: "FollowPlaceOfBusiness",
+                name: "IX_CheckoutItems_ProductGuid",
+                table: "CheckoutItems",
+                column: "ProductGuid");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Checkouts_UserGuid",
+                table: "Checkouts",
+                column: "UserGuid",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DomainUserRekoRing_CurrentAdminPlaceOfBusinessGuid",
+                table: "DomainUserRekoRing",
+                column: "CurrentAdminPlaceOfBusinessGuid");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_FollowPlaceOfBusinesses_FollowedId",
+                table: "FollowPlaceOfBusinesses",
                 column: "FollowedId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_FollowPlaceOfBusiness_OriginGuid",
-                table: "FollowPlaceOfBusiness",
+                name: "IX_FollowPlaceOfBusinesses_OriginGuid",
+                table: "FollowPlaceOfBusinesses",
                 column: "OriginGuid");
 
             migrationBuilder.CreateIndex(
@@ -531,24 +593,24 @@ namespace Backend.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_OngoingOrder_ProducerGuid",
-                table: "OngoingOrder",
+                name: "IX_OngoingOrders_ProducerGuid",
+                table: "OngoingOrders",
                 column: "ProducerGuid");
 
             migrationBuilder.CreateIndex(
-                name: "IX_OngoingOrder_ProductGuid",
-                table: "OngoingOrder",
+                name: "IX_OngoingOrders_ProductGuid",
+                table: "OngoingOrders",
                 column: "ProductGuid");
 
             migrationBuilder.CreateIndex(
-                name: "IX_OngoingOrder_UserGuid",
-                table: "OngoingOrder",
+                name: "IX_OngoingOrders_UserGuid",
+                table: "OngoingOrders",
                 column: "UserGuid");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ProducerRekoRing_RekoRingPlaceOfBusinessGuid",
+                name: "IX_ProducerRekoRing_RekoRingsPlaceOfBusinessGuid",
                 table: "ProducerRekoRing",
-                column: "RekoRingPlaceOfBusinessGuid");
+                column: "RekoRingsPlaceOfBusinessGuid");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Products_CategoryId",
@@ -590,10 +652,13 @@ namespace Backend.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
+                name: "CheckoutItems");
+
+            migrationBuilder.DropTable(
                 name: "DomainUserRekoRing");
 
             migrationBuilder.DropTable(
-                name: "FollowPlaceOfBusiness");
+                name: "FollowPlaceOfBusinesses");
 
             migrationBuilder.DropTable(
                 name: "Follows");
@@ -602,7 +667,7 @@ namespace Backend.Migrations
                 name: "MapElements");
 
             migrationBuilder.DropTable(
-                name: "OngoingOrder");
+                name: "OngoingOrders");
 
             migrationBuilder.DropTable(
                 name: "ProducerRekoRing");
@@ -615,6 +680,9 @@ namespace Backend.Migrations
 
             migrationBuilder.DropTable(
                 name: "AspNetUsers");
+
+            migrationBuilder.DropTable(
+                name: "Checkouts");
 
             migrationBuilder.DropTable(
                 name: "Products");

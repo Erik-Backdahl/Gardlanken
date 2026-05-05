@@ -19,5 +19,6 @@ public class DomainUser
     public ICollection<OngoingOrder> OngoingOrders { get; set; } = [];
     public OptionalUserParameters OptionalUserParameters { get; set; } = new();
     public Checkout Checkout { get; set; } = new();
+    public ICollection<RekoRing> CurrentAdmin { get; set; } = [];
 
 }

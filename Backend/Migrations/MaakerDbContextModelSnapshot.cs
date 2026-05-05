@@ -96,6 +96,49 @@ namespace Backend.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Backend.Models.Checkout", b =>
+                {
+                    b.Property<string>("CheckoutGuid")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("UserGuid")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(36)");
+
+                    b.HasKey("CheckoutGuid");
+
+                    b.HasIndex("UserGuid")
+                        .IsUnique();
+
+                    b.ToTable("Checkouts", (string)null);
+                });
+
+            modelBuilder.Entity("Backend.Models.CheckoutItem", b =>
+                {
+                    b.Property<string>("CheckoutItemGuid")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("CheckoutGuid")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ProductGuid")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.HasKey("CheckoutItemGuid");
+
+                    b.HasIndex("ProductGuid");
+
+                    b.HasIndex("CheckoutGuid", "ProductGuid")
+                        .IsUnique();
+
+                    b.ToTable("CheckoutItems", (string)null);
+                });
+
             modelBuilder.Entity("Category", b =>
                 {
                     b.Property<int>("Id")
@@ -152,12 +195,12 @@ namespace Backend.Migrations
                     b.Property<string>("AdminsUserGuid")
                         .HasColumnType("nvarchar(36)");
 
-                    b.Property<string>("RekoRing1PlaceOfBusinessGuid")
+                    b.Property<string>("CurrentAdminPlaceOfBusinessGuid")
                         .HasColumnType("nvarchar(36)");
 
-                    b.HasKey("AdminsUserGuid", "RekoRing1PlaceOfBusinessGuid");
+                    b.HasKey("AdminsUserGuid", "CurrentAdminPlaceOfBusinessGuid");
 
-                    b.HasIndex("RekoRing1PlaceOfBusinessGuid");
+                    b.HasIndex("CurrentAdminPlaceOfBusinessGuid");
 
                     b.ToTable("DomainUserRekoRing");
                 });
@@ -184,7 +227,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("OriginGuid");
 
-                    b.ToTable("FollowPlaceOfBusiness");
+                    b.ToTable("FollowPlaceOfBusinesses");
                 });
 
             modelBuilder.Entity("FollowProducer", b =>
@@ -399,7 +442,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("UserGuid");
 
-                    b.ToTable("OngoingOrder");
+                    b.ToTable("OngoingOrders");
                 });
 
             modelBuilder.Entity("PlaceOfBusiness", b =>
@@ -428,12 +471,12 @@ namespace Backend.Migrations
                     b.Property<string>("ProducersUserGuid")
                         .HasColumnType("nvarchar(36)");
 
-                    b.Property<string>("RekoRingPlaceOfBusinessGuid")
+                    b.Property<string>("RekoRingsPlaceOfBusinessGuid")
                         .HasColumnType("nvarchar(36)");
 
-                    b.HasKey("ProducersUserGuid", "RekoRingPlaceOfBusinessGuid");
+                    b.HasKey("ProducersUserGuid", "RekoRingsPlaceOfBusinessGuid");
 
-                    b.HasIndex("RekoRingPlaceOfBusinessGuid");
+                    b.HasIndex("RekoRingsPlaceOfBusinessGuid");
 
                     b.ToTable("ProducerRekoRing");
                 });
@@ -465,6 +508,10 @@ namespace Backend.Migrations
 
                     b.Property<decimal>("PriceSek")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Quantity")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -544,6 +591,36 @@ namespace Backend.Migrations
                     b.Navigation("DomainUser");
                 });
 
+            modelBuilder.Entity("Backend.Models.Checkout", b =>
+                {
+                    b.HasOne("DomainUser", "User")
+                        .WithOne("Checkout")
+                        .HasForeignKey("Backend.Models.Checkout", "UserGuid")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Backend.Models.CheckoutItem", b =>
+                {
+                    b.HasOne("Backend.Models.Checkout", "Checkout")
+                        .WithMany("Items")
+                        .HasForeignKey("CheckoutGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductGuid")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Checkout");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("DomainUser", b =>
                 {
                     b.OwnsOne("OptionalUserParameters", "OptionalUserParameters", b1 =>
@@ -585,7 +662,7 @@ namespace Backend.Migrations
 
                     b.HasOne("RekoRing", null)
                         .WithMany()
-                        .HasForeignKey("RekoRing1PlaceOfBusinessGuid")
+                        .HasForeignKey("CurrentAdminPlaceOfBusinessGuid")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -729,7 +806,7 @@ namespace Backend.Migrations
                     b.HasOne("DomainUser", "DomainUserNavigation")
                         .WithMany("OngoingOrders")
                         .HasForeignKey("UserGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("DomainUserNavigation");
@@ -773,7 +850,7 @@ namespace Backend.Migrations
 
                     b.HasOne("RekoRing", null)
                         .WithMany()
-                        .HasForeignKey("RekoRingPlaceOfBusinessGuid")
+                        .HasForeignKey("RekoRingsPlaceOfBusinessGuid")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -802,7 +879,7 @@ namespace Backend.Migrations
                     b.HasOne("DomainUser", "OriginNavigation")
                         .WithMany("CreatedReviews")
                         .HasForeignKey("OriginGuid")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Producer", "TargetNavigation")
@@ -834,6 +911,11 @@ namespace Backend.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Backend.Models.Checkout", b =>
+                {
+                    b.Navigation("Items");
+                });
+
             modelBuilder.Entity("Category", b =>
                 {
                     b.Navigation("Products");
@@ -841,6 +923,9 @@ namespace Backend.Migrations
 
             modelBuilder.Entity("DomainUser", b =>
                 {
+                    b.Navigation("Checkout")
+                        .IsRequired();
+
                     b.Navigation("CreatedReviews");
 
                     b.Navigation("Followers");
