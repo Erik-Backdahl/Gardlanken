@@ -1,10 +1,8 @@
 namespace Maaker.Data;
 
 using Backend.Models;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
 
 public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
 {
@@ -23,13 +21,10 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
     public virtual DbSet<Review> Reviews { get; set; } = null!;
     public virtual DbSet<MapElement> MapElements { get; set; } = null!;
     public virtual DbSet<FollowProducer> Follows { get; set; } = null!;
+    public virtual DbSet<FollowPlaceOfBusiness> FollowPlaceOfBusinesses { get; set; } = null!; // was missing
+    public virtual DbSet<OngoingOrder> OngoingOrders { get; set; } = null!; // was missing
     public virtual DbSet<Checkout> Checkouts { get; set; } = null!;
     public virtual DbSet<CheckoutItem> CheckoutItems { get; set; } = null!;
-
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        // configure SQL Server here if needed
-    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -40,7 +35,6 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
         // =========================
         modelBuilder.Entity<DomainUser>().ToTable("Users");
         modelBuilder.Entity<Producer>().ToTable("Producers");
-
         modelBuilder.Entity<PlaceOfBusiness>().ToTable("PlaceOfBusinesses");
         modelBuilder.Entity<RekoRing>().ToTable("RekoRings");
 
@@ -62,12 +56,9 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<ApplicationUser>(entity =>
         {
             entity.HasKey(u => u.Id);
-
             entity.Property(u => u.UserName).HasMaxLength(256);
             entity.Property(u => u.Email).HasMaxLength(256);
-
-            entity.Property(u => u.DomainUserGuid)
-                  .HasMaxLength(36);
+            entity.Property(u => u.DomainUserGuid).HasMaxLength(36);
         });
 
         // =========================
@@ -76,10 +67,16 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<DomainUser>(entity =>
         {
             entity.HasKey(u => u.UserGuid);
-
             entity.Property(u => u.DisplayName).HasMaxLength(100).HasDefaultValue("");
             entity.Property(u => u.FirstName).HasMaxLength(100);
             entity.Property(u => u.LastName).HasMaxLength(100);
+
+            // One-to-one with Checkout — FK lives on Checkout side
+            // Restrict to avoid cascade cycle
+            entity.HasOne(u => u.Checkout)
+                  .WithOne(c => c.User)
+                  .HasForeignKey<Checkout>(c => c.UserGuid)
+                  .OnDelete(DeleteBehavior.Restrict);
         });
 
         // =========================
@@ -124,10 +121,7 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<Category>(entity =>
         {
             entity.HasKey(c => c.Id);
-
-            entity.Property(c => c.Title)
-                  .HasMaxLength(100)
-                  .IsRequired();
+            entity.Property(c => c.Title).HasMaxLength(100).IsRequired();
         });
 
         // =========================
@@ -136,13 +130,10 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<Product>(entity =>
         {
             entity.HasKey(p => p.ProductGuid);
-
             entity.Property(p => p.Title).HasMaxLength(100);
             entity.Property(p => p.ImagePath).HasMaxLength(500);
             entity.Property(p => p.Note).HasMaxLength(1000);
-
-            entity.Property(p => p.PriceSek)
-                  .HasColumnType("decimal(18,2)");
+            entity.Property(p => p.PriceSek).HasColumnType("decimal(18,2)");
 
             entity.HasOne(p => p.OwnerNavigation)
                   .WithMany(o => o.Products)
@@ -162,10 +153,11 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
         {
             entity.HasKey(o => o.OngoingOrderGuid);
 
+            // All Restrict to avoid multiple cascade paths from DomainUser/Producer
             entity.HasOne(o => o.DomainUserNavigation)
                   .WithMany(u => u.OngoingOrders)
                   .HasForeignKey(o => o.UserGuid)
-                  .OnDelete(DeleteBehavior.Cascade);
+                  .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasOne(o => o.ProducerNavigation)
                   .WithMany(p => p.OrdersPending)
@@ -184,9 +176,7 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<MapElement>(entity =>
         {
             entity.HasKey(m => m.MapElementGuid);
-
-            entity.Property(m => m.PlaceOfBusinessGuid)
-                  .HasMaxLength(36);
+            entity.Property(m => m.PlaceOfBusinessGuid).HasMaxLength(36);
 
             entity.HasOne(m => m.PlaceOfBusinessNavigation)
                   .WithOne(p => p.MapElementNavigation)
@@ -207,11 +197,12 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
         // =========================
         modelBuilder.Entity<RekoRing>(entity =>
         {
+            // Both sides of many-to-many now wired up
             entity.HasMany(r => r.Producers)
-                  .WithMany();
+                  .WithMany(p => p.RekoRings);
 
             entity.HasMany(r => r.Admins)
-                  .WithMany();
+                  .WithMany(u => u.CurrentAdmin);
         });
 
         // =========================
@@ -220,14 +211,12 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<Review>(entity =>
         {
             entity.HasKey(r => r.ReviewGuid);
-
-            entity.Property(r => r.Content)
-                  .HasMaxLength(1000);
+            entity.Property(r => r.Content).HasMaxLength(1000);
 
             entity.HasOne(r => r.OriginNavigation)
                   .WithMany(u => u.CreatedReviews)
                   .HasForeignKey(r => r.OriginGuid)
-                  .OnDelete(DeleteBehavior.Cascade);
+                  .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasOne(r => r.TargetNavigation)
                   .WithMany(p => p.ReceivedReviews)
@@ -235,33 +224,34 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
                   .OnDelete(DeleteBehavior.Restrict);
         });
 
+        // =========================
+        // Checkout
+        // =========================
         modelBuilder.Entity<Checkout>(entity =>
         {
             entity.ToTable("Checkouts");
             entity.HasKey(c => c.CheckoutGuid);
 
-            entity.HasOne(c => c.User)
-                  .WithMany() // or .WithOne(u => u.Checkout) if you add nav on User
-                  .HasForeignKey(c => c.UserGuid)
-                  .OnDelete(DeleteBehavior.Cascade);
-
+            // Relationship defined on DomainUser side — don't repeat HasOne(c => c.User) here
             entity.HasMany(c => c.Items)
                   .WithOne(i => i.Checkout)
                   .HasForeignKey(i => i.CheckoutGuid)
                   .OnDelete(DeleteBehavior.Cascade);
         });
 
+        // =========================
+        // CheckoutItem
+        // =========================
         modelBuilder.Entity<CheckoutItem>(entity =>
         {
             entity.ToTable("CheckoutItems");
             entity.HasKey(ci => ci.CheckoutItemGuid);
 
             entity.HasIndex(ci => new { ci.CheckoutGuid, ci.ProductGuid }).IsUnique();
-
             entity.Property(ci => ci.Quantity).IsRequired();
 
             entity.HasOne(ci => ci.Product)
-                  .WithMany() // or .WithMany(p => p.CheckoutItems) if you add nav on Product
+                  .WithMany()
                   .HasForeignKey(ci => ci.ProductGuid)
                   .OnDelete(DeleteBehavior.Restrict);
         });
@@ -269,4 +259,3 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 }
-

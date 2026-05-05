@@ -130,7 +130,7 @@ namespace Maaker
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<ICheckoutRepository, CheckoutRepository>();
             builder.Services.AddScoped<ICheckoutService, CheckoutService>();
-
+            
 
             var app = builder.Build();
 

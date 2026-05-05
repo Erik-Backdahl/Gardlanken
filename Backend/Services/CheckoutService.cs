@@ -1,13 +1,14 @@
 using Backend.Models;
 using Backend.Repositories;
+using Backend.Repositories.IRepositories;
 using Backend.Services.IServices;
 
 namespace Backend.Services
 {
     public class CheckoutService : ICheckoutService
     {
-        private CheckoutRepository checkoutRepository;
-        public CheckoutService(CheckoutRepository _checkoutRepository)
+        private ICheckoutRepository checkoutRepository;
+        public CheckoutService(ICheckoutRepository _checkoutRepository)
         {
             checkoutRepository = _checkoutRepository;
         }
