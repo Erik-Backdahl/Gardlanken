@@ -1,6 +1,6 @@
 import { BASE_URL, PATH_NEW_USER, PATH_LOGIN } from "@/common/types/endpointUrl";
 import { setLoginToken } from "@/common/services/localStorage";
-
+import { getLoginToken } from "@/common/services/localStorage";
 /**
  * Sends API request to backend server to register new users.
  * @param {string} email Email address to register.
@@ -32,6 +32,7 @@ export async function registerNewUser(email, pwd) {
           throw new Error(`Error:\n${JSON.stringify(data)}`);
         });
       }
+      console.log(response);  
       return await response.json();
     })
     .then((data) => {
@@ -39,6 +40,7 @@ export async function registerNewUser(email, pwd) {
       if (!loginSuccess) {
         throw new Error(`Unable to login.`);
       }
+      getLoginToken() 
       return true;
     })
     .catch((error) => {

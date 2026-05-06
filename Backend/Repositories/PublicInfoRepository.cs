@@ -8,9 +8,9 @@ namespace Backend.Repositories
     public class PublicInfoRepository : IPublicInfoRepository
     {
         public MaakerDbContext dbContext;
-        public PublicInfoRepository(MaakerDbContext DbContext)
+        public PublicInfoRepository(MaakerDbContext _dbContext)
         {
-            dbContext = DbContext;
+            dbContext = _dbContext;
         }
         public async Task<bool> IsProducer(string guid)
         {
@@ -26,6 +26,7 @@ namespace Backend.Repositories
                 .Include(p => p.CreatedReviews)
                 .Include(p => p.Following)
                 .Include(p => p.Followers)
+                .Include(p => p.FollowingBusiness)
                 .SingleOrDefaultAsync(p => p.UserGuid == guid);
 
             if (producer != null)
@@ -34,7 +35,7 @@ namespace Backend.Repositories
                 {
                     DisplayName = producer.DisplayName,
                     GivenReviewsCount = producer.CreatedReviews.Count,
-                    FollowingCount = producer.Following.Count,
+                    FollowingCount = producer.Following.Count + producer.FollowingBusiness.Count,
                     FollowersCount = producer.Followers.Count,
                     optionalUserParameters = producer.OptionalUserParameters,
                     Admin = producer.CurrentAdmin.ToList(),
@@ -54,7 +55,7 @@ namespace Backend.Repositories
             {
                 DisplayName = user.DisplayName,
                 GivenReviewsCount = user.CreatedReviews.Count,
-                FollowingCount = user.Following.Count,
+                FollowingCount = user.Following.Count + user.FollowingBusiness.Count,
                 FollowersCount = user.Followers.Count,
                 optionalUserParameters = user.OptionalUserParameters,
                 Admin = user.CurrentAdmin.ToList()

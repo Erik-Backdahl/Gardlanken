@@ -20,7 +20,7 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
     public virtual DbSet<Category> Categories { get; set; } = null!;
     public virtual DbSet<Review> Reviews { get; set; } = null!;
     public virtual DbSet<MapElement> MapElements { get; set; } = null!;
-    public virtual DbSet<FollowProducer> Follows { get; set; } = null!;
+    public virtual DbSet<FollowProducer> FollowProducers { get; set; } = null!;
     public virtual DbSet<FollowPlaceOfBusiness> FollowPlaceOfBusinesses { get; set; } = null!; // was missing
     public virtual DbSet<OngoingOrder> OngoingOrders { get; set; } = null!; // was missing
     public virtual DbSet<Checkout> Checkouts { get; set; } = null!;
@@ -105,14 +105,18 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
             b.HasKey(f => f.FollowGuid);
 
             b.HasOne(f => f.OriginNavigation)
-             .WithMany()
-             .HasForeignKey(f => f.OriginGuid)
-             .OnDelete(DeleteBehavior.Restrict);
+            .WithMany(u => u.FollowingBusiness) // ✅ FIXED
+            .HasForeignKey(f => f.OriginGuid)
+            .OnDelete(DeleteBehavior.Restrict);
 
             b.HasOne(f => f.FollowedNavigation)
-             .WithMany()
-             .HasForeignKey(f => f.FollowedId)
-             .OnDelete(DeleteBehavior.Restrict);
+            .WithMany(p => p.Followers) // ✅ FIXED
+            .HasForeignKey(f => f.FollowGuid) // ✅ FIXED NAME
+            .OnDelete(DeleteBehavior.Restrict);
+
+            // ✅ Optional but STRONGLY recommended (prevents duplicate follows)
+            b.HasIndex(f => new { f.OriginGuid, f.FollowGuid })
+            .IsUnique();
         });
 
         // =========================
