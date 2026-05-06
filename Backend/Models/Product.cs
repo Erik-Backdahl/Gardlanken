@@ -4,7 +4,7 @@ public class Product
 {
     [Key]
     [MaxLength(36)]
-    public required string ProductGuid { get; set; } = Guid.NewGuid().ToString();
+    public  string ProductGuid { get; set; } = Guid.NewGuid().ToString();
     [MaxLength(36)]
     public required string OwnerGuid { get; set; }
     public required Producer OwnerNavigation { get; set; }
