@@ -14,7 +14,6 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
     public virtual DbSet<ApplicationUser> ApplicationUsers { get; set; } = null!;
     public virtual DbSet<DomainUser> DomainUsers { get; set; } = null!;
     public virtual DbSet<Producer> Producers { get; set; } = null!;
-    public virtual DbSet<PlaceOfBusiness> PlaceOfBusinesses { get; set; } = null!;
     public virtual DbSet<RekoRing> RekoRings { get; set; } = null!;
     public virtual DbSet<Product> Products { get; set; } = null!;
     public virtual DbSet<Category> Categories { get; set; } = null!;
@@ -105,17 +104,16 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
             b.HasKey(f => f.FollowGuid);
 
             b.HasOne(f => f.OriginNavigation)
-            .WithMany(u => u.FollowingBusiness) // ✅ FIXED
+            .WithMany(u => u.FollowingBusiness)
             .HasForeignKey(f => f.OriginGuid)
             .OnDelete(DeleteBehavior.Restrict);
 
             b.HasOne(f => f.FollowedNavigation)
-            .WithMany(p => p.Followers) // ✅ FIXED
-            .HasForeignKey(f => f.FollowGuid) // ✅ FIXED NAME
+            .WithMany(p => p.Followers)
+            .HasForeignKey(f => f.FollowedId)  // ✅ was FollowGuid — wrong
             .OnDelete(DeleteBehavior.Restrict);
 
-            // ✅ Optional but STRONGLY recommended (prevents duplicate follows)
-            b.HasIndex(f => new { f.OriginGuid, f.FollowGuid })
+            b.HasIndex(f => new { f.OriginGuid, f.FollowedId })  // ✅ was FollowGuid — wrong
             .IsUnique();
         });
 
@@ -140,14 +138,13 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(p => p.PriceSek).HasColumnType("decimal(18,2)");
 
             entity.HasOne(p => p.OwnerNavigation)
-                  .WithMany(o => o.Products)
-                  .HasForeignKey(p => p.OwnerGuid)
-                  .OnDelete(DeleteBehavior.Cascade);
+                .WithMany(o => o.Products)
+                .HasForeignKey(p => p.OwnerGuid)
+                .OnDelete(DeleteBehavior.Cascade);
 
-            entity.HasOne(p => p.CategoryNavigation)
-                  .WithMany(c => c.Products)
-                  .HasForeignKey(p => p.CategoryId)
-                  .OnDelete(DeleteBehavior.Restrict);
+            // ✅ Replaces the old HasOne/CategoryNavigation block
+            entity.HasMany(p => p.Categories)
+                .WithMany(c => c.Products);
         });
 
         // =========================

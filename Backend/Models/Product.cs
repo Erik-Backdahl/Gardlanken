@@ -4,10 +4,10 @@ public class Product
 {
     [Key]
     [MaxLength(36)]
-    public  string ProductGuid { get; set; } = Guid.NewGuid().ToString();
+    public string ProductGuid { get; set; } = Guid.NewGuid().ToString();
     [MaxLength(36)]
     public required string OwnerGuid { get; set; }
-    public required Producer OwnerNavigation { get; set; }
+    public Producer OwnerNavigation { get; set; } = null!;
 
     [MaxLength(100)]
     public string Title { get; set; } = null!;
@@ -18,12 +18,11 @@ public class Product
 
     public decimal PriceSek { get; set; }
 
-    public int CategoryId { get; set; }
-    public required Category CategoryNavigation { get; set; }
+    public ICollection<Category> Categories { get; set; } = [];
 
     [MaxLength(1000)]
     public string? Note { get; set; }
 
     public bool InStock { get; set; } = true;
-    public required string Quantity { get; set; }
+    public required int Quantity { get; set; }
 }

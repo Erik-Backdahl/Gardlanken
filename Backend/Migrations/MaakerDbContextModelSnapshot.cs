@@ -157,6 +157,21 @@ namespace Backend.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("CategoryProduct", b =>
+                {
+                    b.Property<int>("CategoriesId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProductsProductGuid")
+                        .HasColumnType("nvarchar(36)");
+
+                    b.HasKey("CategoriesId", "ProductsProductGuid");
+
+                    b.HasIndex("ProductsProductGuid");
+
+                    b.ToTable("CategoryProduct");
+                });
+
             modelBuilder.Entity("DomainUser", b =>
                 {
                     b.Property<string>("UserGuid")
@@ -223,7 +238,9 @@ namespace Backend.Migrations
 
                     b.HasKey("FollowGuid");
 
-                    b.HasIndex("OriginGuid", "FollowGuid")
+                    b.HasIndex("FollowedId");
+
+                    b.HasIndex("OriginGuid", "FollowedId")
                         .IsUnique();
 
                     b.ToTable("FollowPlaceOfBusinesses");
@@ -251,7 +268,7 @@ namespace Backend.Migrations
 
                     b.HasIndex("OriginGuid");
 
-                    b.ToTable("Follows");
+                    b.ToTable("FollowProducers");
                 });
 
             modelBuilder.Entity("MapElement", b =>
@@ -486,9 +503,6 @@ namespace Backend.Migrations
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("int");
-
                     b.Property<string>("ImagePath")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -508,9 +522,8 @@ namespace Backend.Migrations
                     b.Property<decimal>("PriceSek")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<string>("Quantity")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -518,8 +531,6 @@ namespace Backend.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("ProductGuid");
-
-                    b.HasIndex("CategoryId");
 
                     b.HasIndex("OwnerGuid");
 
@@ -620,6 +631,21 @@ namespace Backend.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("CategoryProduct", b =>
+                {
+                    b.HasOne("Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoriesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductsProductGuid")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("DomainUser", b =>
                 {
                     b.OwnsOne("OptionalUserParameters", "OptionalUserParameters", b1 =>
@@ -670,7 +696,7 @@ namespace Backend.Migrations
                 {
                     b.HasOne("PlaceOfBusiness", "FollowedNavigation")
                         .WithMany("Followers")
-                        .HasForeignKey("FollowGuid")
+                        .HasForeignKey("FollowedId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -856,19 +882,11 @@ namespace Backend.Migrations
 
             modelBuilder.Entity("Product", b =>
                 {
-                    b.HasOne("Category", "CategoryNavigation")
-                        .WithMany("Products")
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("Producer", "OwnerNavigation")
                         .WithMany("Products")
                         .HasForeignKey("OwnerGuid")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("CategoryNavigation");
 
                     b.Navigation("OwnerNavigation");
                 });
@@ -913,11 +931,6 @@ namespace Backend.Migrations
             modelBuilder.Entity("Backend.Models.Checkout", b =>
                 {
                     b.Navigation("Items");
-                });
-
-            modelBuilder.Entity("Category", b =>
-                {
-                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("DomainUser", b =>

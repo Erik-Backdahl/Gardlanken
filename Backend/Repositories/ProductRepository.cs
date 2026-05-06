@@ -14,21 +14,114 @@ namespace Backend.Repositories
             dbContext = DbContext;
         }
 
-        public async Task<GetProductDto> AddNewProduct(Product newProduct)
+        public async Task AddNewProduct(Product newProduct)
         {
             dbContext.Products.Add(newProduct);
             await dbContext.SaveChangesAsync();
+        }
+        public async Task EditProduct(string productGuid, Product updatedProduct)
+        {
+            var Product = await dbContext.Products
+            .FirstOrDefaultAsync(p => p.ProductGuid == productGuid);
 
-            return new GetProductDto
+            if (Product == null)
+                throw new KeyNotFoundException($"Product {productGuid} not found");
+
+            Product.Title = updatedProduct.Title;
+            Product.ImagePath = updatedProduct.ImagePath;
+            Product.Note = updatedProduct.Note;
+            Product.PriceSek = updatedProduct.PriceSek;
+            Product.Categories = updatedProduct.Categories;
+            Product.InStock = updatedProduct.InStock;
+
+            await dbContext.SaveChangesAsync();
+        }
+
+        public async Task<ProductSpecificInfoDTO> GetProductInfo(string productGuid)
+        {
+            var product = await dbContext.Products
+                .Include(p => p.OwnerNavigation)
+                .Include(p => p.Categories)
+                .FirstOrDefaultAsync(p => p.ProductGuid == productGuid);
+
+            if (product == null)
+                throw new KeyNotFoundException();
+
+            return new ProductSpecificInfoDTO
             {
-                Title = newProduct.Title,
-                OwnerGuid = newProduct.OwnerGuid,
-                ImagePath = newProduct.ImagePath,
-                Note = newProduct.Note,
-                PriceSek = newProduct.PriceSek,
-                CategoryId = newProduct.CategoryId,
-                InStock = newProduct.InStock,
+                ProductGuid = product.ProductGuid,
+                Title = product.Title,
+                OwnerGuid = product.OwnerGuid,
+                ImagePath = product.ImagePath,
+                Note = product.Note,
+                PriceSek = product.PriceSek,
+                Categories = product.Categories.ToList(),
+                InStock = product.InStock,
+                Quantity = product.Quantity
             };
+        }
+
+        public async Task<List<ProductLimitedInfoDTO>> GetManyProductsAsync(int numberOfProducts, string rekoRingGuid)
+        {
+            var products = await dbContext.Products
+                .Where(p => p.OwnerNavigation.RekoRings.Any(r => r.PlaceOfBusinessGuid == rekoRingGuid))
+                .OrderBy(p => p.Title)
+                .Take(numberOfProducts)
+                .Select(p => new ProductLimitedInfoDTO
+                {
+                    ProductGuid = p.ProductGuid,
+                    Title = p.Title,
+                    OwnerGuid = p.OwnerGuid,
+                    ImagePath = p.ImagePath,
+                    PriceSek = p.PriceSek,
+                    Categories = p.Categories.ToList(),
+                    InStock = p.InStock
+                })
+                .ToListAsync();
+
+            return products;
+        }
+        public async Task<List<ProductLimitedInfoDTO>> GetManyProductsByCategoryAsync(int numberOfProducts, string[] filterCategories)
+        {
+            var products = await dbContext.Products
+                .Include(p => p.Categories)
+                .Where(p => p.Categories.Any(c => filterCategories.Contains(c.Title)))
+                .OrderBy(p => p.Title)
+                .Take(numberOfProducts)
+                .Select(p => new ProductLimitedInfoDTO
+                {
+                    ProductGuid = p.ProductGuid,
+                    Title = p.Title,
+                    OwnerGuid = p.OwnerGuid,
+                    ImagePath = p.ImagePath,
+                    PriceSek = p.PriceSek,
+                    Categories = p.Categories.ToList(),
+                    InStock = p.InStock
+                })
+                .ToListAsync();
+
+            return products;
+        }
+        public async Task<List<ProductLimitedInfoDTO>> GetManyProductsByCategoryAndRekoRingAsync(int numberOfProducts, string[] filterCategories, string rekoRingGuid)
+        {
+            var products = await dbContext.Products
+                .Include(p => p.Categories)
+                .Where(p => p.Categories.Any(c => filterCategories.Contains(c.Title)) && p.OwnerNavigation.RekoRings.Any(r => r.PlaceOfBusinessGuid == rekoRingGuid))
+                .OrderBy(p => p.Title)
+                .Take(numberOfProducts)
+                .Select(p => new ProductLimitedInfoDTO
+                {
+                    ProductGuid = p.ProductGuid,
+                    Title = p.Title,
+                    OwnerGuid = p.OwnerGuid,
+                    ImagePath = p.ImagePath,
+                    PriceSek = p.PriceSek,
+                    Categories = p.Categories.ToList(),
+                    InStock = p.InStock
+                })
+                .ToListAsync();
+
+            return products;
         }
         public async Task<bool> DeleteProduct(string productGuid)
         {
@@ -44,54 +137,9 @@ namespace Backend.Repositories
             return true;
         }
 
-        public async Task<GetProductDto> EditProduct(string productGuid, Product updatedProduct)
+        public async Task<Category?> GetCategoryByIdAsync(int categoryId)
         {
-            var Product = await dbContext.Products
-            .FirstOrDefaultAsync(p => p.ProductGuid == productGuid);
-
-            if (Product == null)
-                return null!;
-
-            Product.Title = updatedProduct.Title;
-            Product.ImagePath = updatedProduct.ImagePath;
-            Product.Note = updatedProduct.Note;
-            Product.PriceSek = updatedProduct.PriceSek;
-            Product.CategoryId = updatedProduct.CategoryId;
-            Product.InStock = updatedProduct.InStock;
-
-            await dbContext.SaveChangesAsync();
-
-            return new GetProductDto
-            {
-                Title = Product.Title,
-                OwnerGuid = Product.OwnerGuid,
-                ImagePath = Product.ImagePath,
-                Note = Product.Note,
-                PriceSek = Product.PriceSek,
-                CategoryId = Product.CategoryId,
-                InStock = Product.InStock,
-            };
-        }
-
-        public async Task<GetProductDto> GetProductInfo(string productGuid)
-        {
-            var Product = await dbContext.Products
-            .Include(p => p.OwnerNavigation)
-            .FirstOrDefaultAsync(p => p.ProductGuid == productGuid);
-
-            if (Product == null)
-                throw new KeyNotFoundException();
-
-            return new GetProductDto
-            {
-                Title = Product.Title,
-                OwnerGuid = Product.OwnerGuid,
-                ImagePath = Product.ImagePath,
-                Note = Product.Note,
-                PriceSek = Product.PriceSek,
-                CategoryId = Product.CategoryId,
-                InStock = Product.InStock,
-            };
+            return await dbContext.Categories.FirstOrDefaultAsync(c => c.Id == categoryId);
         }
     }
 }
