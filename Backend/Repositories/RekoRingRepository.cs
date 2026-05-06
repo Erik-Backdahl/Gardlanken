@@ -4,14 +4,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Repositories
 {
-    public class JoinRekoRingRepository : IJoinRekoRingRepository
+    public class RekoRingRepository : IRekoRingRepository
     {
         public MaakerDbContext dbContext;
-        public JoinRekoRingRepository(MaakerDbContext _dbContext)
+        public RekoRingRepository(MaakerDbContext _dbContext)
         {
             dbContext = _dbContext;
         }
-
+        public async Task<bool> CheckUserIsAdminOfRekoRing(string userGuid, string rekoRingGuid) =>
+            await dbContext.RekoRings
+                .Where(r => r.PlaceOfBusinessGuid == rekoRingGuid)
+                .AnyAsync(r => r.Admins.Any(a => a.UserGuid == userGuid));
         public async Task JoinRekoRing(string userGuid, string rekoRingGuid)
         {
             var exists = await dbContext.RekoRings

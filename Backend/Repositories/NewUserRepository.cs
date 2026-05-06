@@ -6,10 +6,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Repositories
 {
-    public class UserRepository : IUserRepository
+    public class NewUserRepository : INewUserRepository
     {
         public MaakerDbContext dbContext;
-        public UserRepository(MaakerDbContext DbContext)
+        public NewUserRepository(MaakerDbContext DbContext)
         {
             dbContext = DbContext;
         }

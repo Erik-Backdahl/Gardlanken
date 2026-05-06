@@ -6,7 +6,8 @@ namespace Backend.Services.IServices
 {
     public interface IProfileService
     {
-        public Task<UserPageDTO> GetPageInfo(string guid);
+        Task<bool> UserIsAdmin(string userGuid, string rekoRingGuid);
+        Task<UserPageDTO> GetPageInfo(string guid);
         Task NewFollow(string originGuid, string targetGuid);
         Task DeleteFollow(string originGuid, string targetGuid);
         Task JoinRekoRing(string userGuid, string rekoRingGuid);

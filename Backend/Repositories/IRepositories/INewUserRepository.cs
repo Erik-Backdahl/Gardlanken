@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Backend.Repositories.IRepositories
 {
-    public interface IUserRepository
+    public interface INewUserRepository
     {
         public Task<UserPageDTO> GetPageInfo(string guid);
         public Task<bool> DomainUserExistsBySubjectId(string applicationUserId);
