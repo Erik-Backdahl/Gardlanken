@@ -7,22 +7,23 @@ namespace Backend.Services
 {
     public class ProfileService : IProfileService
     {
-        private readonly IUserRepository _userRepository;
+        private readonly INewUserRepository _newUserRepository;
         private readonly IFollowRepository _followRepository;
-        private readonly IJoinRekoRingRepository _joinRekoRingRepository;
+        private readonly IRekoRingRepository _rekoRingRepository;
         public ProfileService(
-            IUserRepository userRepository,
+            INewUserRepository newUserRepository,
             IFollowRepository followRepository,
-            IJoinRekoRingRepository joinRekoRingRepository)
+            IRekoRingRepository RekoRingRepository)
         {
-            _userRepository = userRepository;
+            _newUserRepository = newUserRepository;
             _followRepository = followRepository;
-            _joinRekoRingRepository = joinRekoRingRepository;
+            _rekoRingRepository = RekoRingRepository;
         }
-
+        public Task<bool> UserIsAdmin(string userGuid, string rekoRingGuid) =>
+            _rekoRingRepository.CheckUserIsAdminOfRekoRing(userGuid, rekoRingGuid);
         public async Task<UserPageDTO> GetPageInfo(string guid)
         {
-            return await _userRepository.GetPageInfo(guid);
+            return await _newUserRepository.GetPageInfo(guid);
         }
         public async Task NewFollow(string originGuid, string targetGuid)
         {
@@ -34,11 +35,11 @@ namespace Backend.Services
         }
         public async Task JoinRekoRing(string userGuid, string rekoRingGuid)
         {
-            await _joinRekoRingRepository.JoinRekoRing(userGuid, rekoRingGuid);
+            await _rekoRingRepository.JoinRekoRing(userGuid, rekoRingGuid);
         }
         public async Task LeaveRekoRing(string userGuid, string rekoRingGuid)
         {
-            await _joinRekoRingRepository.LeaveRekoRing(userGuid, rekoRingGuid);
+            await _rekoRingRepository.LeaveRekoRing(userGuid, rekoRingGuid);
         }
     }
 }

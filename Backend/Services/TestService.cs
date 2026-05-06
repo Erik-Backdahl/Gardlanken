@@ -1,11 +1,12 @@
 using Backend.Repositories;
+using Backend.Repositories.IRepositories;
 
 public class TestService : ITestservices
 {
-    private UserRepository _userRepository;
-    public TestService(UserRepository userRepository)
+    private INewUserRepository _newUserRepository;
+    public TestService(INewUserRepository userRepository)
     {
-        _userRepository = userRepository;
+        _newUserRepository = userRepository;
     }
 
         

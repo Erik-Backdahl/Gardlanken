@@ -7,30 +7,30 @@ using Microsoft.IdentityModel.Tokens;
 
 public class NewUserService : INewUserService
 {
-    private readonly IUserRepository _userRepository;
+    private readonly INewUserRepository _newUserRepository;
 
-    public NewUserService(IUserRepository userRepository)
+    public NewUserService(INewUserRepository newUserRepository)
     {
-        _userRepository = userRepository;
+        _newUserRepository = newUserRepository;
     }
     public async Task<ApplicationUser?> GetApplicationUserByEmail(string email)
     {
         string normalizedEmail = email.ToUpper();
-        return await _userRepository.GetUserByEmailAsync(normalizedEmail);
+        return await _newUserRepository.GetUserByEmailAsync(normalizedEmail);
     }
     public Task<bool> DomainUserExistsAsync(string applicationUserId) =>
-        _userRepository.DomainUserExistsBySubjectId(applicationUserId);
+        _newUserRepository.DomainUserExistsBySubjectId(applicationUserId);
     public async Task CreateDomainUserForApplicationUserAsync(
     ApplicationUser user,
     CreateOrUpdateUserDTO publicUserInfo,
     string subjectId)
     {
-        var existingUser = await _userRepository.GetUserBySubjectId(subjectId);
+        var existingUser = await _newUserRepository.GetUserBySubjectId(subjectId);
 
         if (existingUser == null)
             throw new InvalidOperationException("ApplicationUser doesnt exist");
 
-        if (!await _userRepository.CheckIfEmailAlreadyRegistered(user.Email!.ToUpper(), existingUser.Id))
+        if (!await _newUserRepository.CheckIfEmailAlreadyRegistered(user.Email!.ToUpper(), existingUser.Id))
             throw new InvalidOperationException("Email already in use");
 
         var newUserGuid = Guid.NewGuid().ToString();
@@ -45,6 +45,6 @@ public class NewUserService : INewUserService
             LastName = publicUserInfo.LastName
         };
 
-        await _userRepository.CreateNewUser(domainUser);
+        await _newUserRepository.CreateNewUser(domainUser);
     }
 }

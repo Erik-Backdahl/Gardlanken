@@ -126,7 +126,6 @@ namespace Maaker
 
 
             // Register services
-            builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<ICheckoutRepository, CheckoutRepository>();
             builder.Services.AddScoped<ICheckoutService, CheckoutService>();
             

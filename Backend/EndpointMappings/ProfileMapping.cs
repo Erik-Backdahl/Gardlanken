@@ -1,3 +1,4 @@
+using Backend.Repositories.IRepositories;
 using Backend.Services;
 using Backend.Services.IServices;
 using Microsoft.AspNetCore.Builder;
@@ -19,6 +20,12 @@ public static class ProfileMapping
             {
                 return Results.NotFound($"No user or producer found with guid: {guid}");
             }
+        });
+        app.MapGet("/check-user-is-admin", async (string userGuid, string rekoRingGuid, IRekoRingRepository rekoRingRepository) =>
+        {
+            var result = await rekoRingRepository.CheckUserIsAdminOfRekoRing(userGuid, rekoRingGuid);
+
+            return Results.Ok(result);
         });
 
         app.MapPost("/follow", async (string originGuid, string targetGuid, IProfileService profileService) =>
