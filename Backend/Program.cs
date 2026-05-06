@@ -127,7 +127,6 @@ namespace Maaker
 
             // Register services
             builder.Services.AddScoped<IUserRepository, UserRepository>();
-            builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<ICheckoutRepository, CheckoutRepository>();
             builder.Services.AddScoped<ICheckoutService, CheckoutService>();
             
@@ -199,8 +198,6 @@ namespace Maaker
             });
 
             AuthenticationMapping.ConfigureEndpoints(app);
-            MessagingMapping.ConfigureEndpoints(app);
-            UserMapping.ConfigureEndpoints(app);
 
             // Run ONCE at the end
             app.Run();

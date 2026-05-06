@@ -7,15 +7,38 @@ namespace Backend.Services
 {
     public class ProfileService : IProfileService
     {
-        private IPublicInfoRepository publicInfoRepository;
-        public ProfileService(IPublicInfoRepository _publicInfoRepository)
+        private readonly IUserRepository _userRepository;
+        private readonly IFollowRepository _followRepository;
+        private readonly IJoinRekoRingRepository _joinRekoRingRepository;
+        public ProfileService(
+            IUserRepository userRepository,
+            IFollowRepository followRepository,
+            IJoinRekoRingRepository joinRekoRingRepository)
         {
-            publicInfoRepository = _publicInfoRepository;
+            _userRepository = userRepository;
+            _followRepository = followRepository;
+            _joinRekoRingRepository = joinRekoRingRepository;
         }
 
         public async Task<UserPageDTO> GetPageInfo(string guid)
         {
-            return await publicInfoRepository.GetPageInfo(guid);
+            return await _userRepository.GetPageInfo(guid);
+        }
+        public async Task NewFollow(string originGuid, string targetGuid)
+        {
+            await _followRepository.NewFollow(originGuid, targetGuid);
+        }
+        public async Task DeleteFollow(string originGuid, string targetGuid)
+        {
+            await _followRepository.DeleteFollow(originGuid, targetGuid);
+        }
+        public async Task JoinRekoRing(string userGuid, string rekoRingGuid)
+        {
+            await _joinRekoRingRepository.JoinRekoRing(userGuid, rekoRingGuid);
+        }
+        public async Task LeaveRekoRing(string userGuid, string rekoRingGuid)
+        {
+            await _joinRekoRingRepository.LeaveRekoRing(userGuid, rekoRingGuid);
         }
     }
 }

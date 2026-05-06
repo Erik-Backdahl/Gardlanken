@@ -5,11 +5,11 @@ using Backend.Services.IServices;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 
-public class UserService : IUserService
+public class NewUserService : INewUserService
 {
     private readonly IUserRepository _userRepository;
 
-    public UserService(IUserRepository userRepository)
+    public NewUserService(IUserRepository userRepository)
     {
         _userRepository = userRepository;
     }
@@ -19,7 +19,7 @@ public class UserService : IUserService
         return await _userRepository.GetUserByEmailAsync(normalizedEmail);
     }
     public Task<bool> DomainUserExistsAsync(string applicationUserId) =>
-    _userRepository.DomainUserExistsBySubjectId(applicationUserId);
+        _userRepository.DomainUserExistsBySubjectId(applicationUserId);
     public async Task CreateDomainUserForApplicationUserAsync(
     ApplicationUser user,
     CreateOrUpdateUserDTO publicUserInfo,
@@ -47,5 +47,4 @@ public class UserService : IUserService
 
         await _userRepository.CreateNewUser(domainUser);
     }
-    public Task<PublicUserInfoDto> GetPublicUserInfoAsync(Guid userGuid) => throw new NotImplementedException();
 }

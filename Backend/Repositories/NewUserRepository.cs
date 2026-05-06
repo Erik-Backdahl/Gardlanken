@@ -13,6 +13,50 @@ namespace Backend.Repositories
         {
             dbContext = DbContext;
         }
+        public async Task<UserPageDTO> GetPageInfo(string guid)
+        {
+            var producer = await dbContext.Producers
+                .Include(p => p.Products)
+                .Include(p => p.RekoRings)
+                .Include(p => p.CurrentAdmin)
+                .Include(p => p.CreatedReviews)
+                .Include(p => p.Following)
+                .Include(p => p.Followers)
+                .Include(p => p.FollowingBusiness)
+                .SingleOrDefaultAsync(p => p.UserGuid == guid);
+
+            if (producer != null)
+            {
+                return new ProducerPageDTO
+                {
+                    DisplayName = producer.DisplayName,
+                    GivenReviewsCount = producer.CreatedReviews.Count,
+                    FollowingCount = producer.Following.Count + producer.FollowingBusiness.Count,
+                    FollowersCount = producer.Followers.Count,
+                    optionalUserParameters = producer.OptionalUserParameters,
+                    Admin = producer.CurrentAdmin.ToList(),
+                    ProducerProducts = producer.Products.ToList(),
+                    MemberIn = producer.RekoRings.ToList()
+                };
+            }
+
+            var user = await dbContext.DomainUsers
+                .Include(u => u.CurrentAdmin)
+                .Include(u => u.CreatedReviews)
+                .Include(u => u.Following)
+                .Include(u => u.Followers)
+                .SingleAsync(u => u.UserGuid == guid);
+
+            return new UserPageDTO
+            {
+                DisplayName = user.DisplayName,
+                GivenReviewsCount = user.CreatedReviews.Count,
+                FollowingCount = user.Following.Count + user.FollowingBusiness.Count,
+                FollowersCount = user.Followers.Count,
+                optionalUserParameters = user.OptionalUserParameters,
+                Admin = user.CurrentAdmin.ToList()
+            };
+        }
         public async Task<bool> CheckIfEmailAlreadyRegistered(string email, string subjectId)
         {
             return await dbContext.ApplicationUsers.AnyAsync(u => u.NormalizedEmail == email && u.Id == subjectId);
@@ -61,7 +105,7 @@ namespace Backend.Repositories
                 throw;
             }
         }
-        public async Task DeleteUser(string subjectId) 
+        public async Task DeleteUser(string subjectId)
         {
             var user = await GetUserBySubjectId(subjectId);
             if (user != null)
@@ -69,7 +113,7 @@ namespace Backend.Repositories
                 dbContext.ApplicationUsers.Remove(user);
                 await dbContext.SaveChangesAsync();
             }
-            
+
         }
         public async Task<PublicUserInfoDto?> GetPublicUserInfo(string userGuid) =>
             await dbContext.DomainUsers

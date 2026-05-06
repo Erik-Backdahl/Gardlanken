@@ -243,6 +243,8 @@ namespace Backend.Migrations
                     b.HasIndex("OriginGuid", "FollowedId")
                         .IsUnique();
 
+                    b.HasIndex("OriginGuid");
+
                     b.ToTable("FollowPlaceOfBusinesses");
                 });
 

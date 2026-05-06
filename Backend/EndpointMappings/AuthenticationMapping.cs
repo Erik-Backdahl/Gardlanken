@@ -38,7 +38,7 @@ public class AuthenticationMapping
             RegisterUserDTO request,
             UserManager<ApplicationUser> userManager,
             ITokenService tokenService,
-            IUserService userService) =>
+            INewUserService NewUserService) =>
         {
             var existing = await userManager.FindByEmailAsync(request.Email);
             if (existing != null) return Results.Conflict("User already exists");
@@ -49,7 +49,7 @@ public class AuthenticationMapping
             if (!createResult.Succeeded)
                 return Results.BadRequest(createResult.Errors);
 
-            await userService.CreateDomainUserForApplicationUserAsync(
+            await NewUserService.CreateDomainUserForApplicationUserAsync(
                 user,
                 new CreateOrUpdateUserDTO
                 {
@@ -76,7 +76,7 @@ public class AuthenticationMapping
             HttpContext httpContext,
             UserManager<ApplicationUser> userManager,
             ITokenService tokenService,
-            IUserService userService) =>
+            INewUserService NewUserService) =>
         {
             var result = await httpContext.AuthenticateAsync(IdentityConstants.ExternalScheme);
 
@@ -104,11 +104,11 @@ public class AuthenticationMapping
             await userManager.AddLoginAsync(user, new UserLoginInfo("Google", googleId, "Google"));
 
             // ✅ Check if domain user exists separately, not just isNewUser
-            var domainUserExists = await userService.DomainUserExistsAsync(user.Id);
+            var domainUserExists = await NewUserService.DomainUserExistsAsync(user.Id);
 
             if (!domainUserExists)
             {
-                await userService.CreateDomainUserForApplicationUserAsync(
+                await NewUserService.CreateDomainUserForApplicationUserAsync(
                     user,
                     new CreateOrUpdateUserDTO
                     {

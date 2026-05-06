@@ -5,6 +5,7 @@ namespace Backend.Repositories.IRepositories
 {
     public interface IUserRepository
     {
+        public Task<UserPageDTO> GetPageInfo(string guid);
         public Task<bool> DomainUserExistsBySubjectId(string applicationUserId);
         public Task<ApplicationUser?> GetUserByEmailAsync(string emailNormalized);
         public Task<bool> CheckIfEmailAlreadyRegistered(string email, string subjectId);
