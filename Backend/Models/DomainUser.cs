@@ -15,6 +15,7 @@ public class DomainUser
     public ICollection<Review> CreatedReviews { get; set; } = [];
     public ICollection<FollowProducer> Following { get; set; } = [];
     public ICollection<FollowProducer> Followers { get; set; } = [];
+    public ICollection<FollowPlaceOfBusiness> FollowingBusiness { get; set; } = [];
     public DateTime DateCreated { get; set; } = DateTime.UtcNow;
     public ICollection<OngoingOrder> OngoingOrders { get; set; } = [];
     public OptionalUserParameters OptionalUserParameters { get; set; } = new();

@@ -7,8 +7,8 @@ public class FollowPlaceOfBusiness
     public required string FollowGuid { get; set; } = Guid.NewGuid().ToString();
     [MaxLength(36)]
     public required string OriginGuid { get; set; }
-    public required DomainUser OriginNavigation { get; set; }
+    public DomainUser OriginNavigation { get; set; } = null!;
     [MaxLength(36)]
     public required string FollowedId { get; set; }
-    public required PlaceOfBusiness FollowedNavigation { get; set; }
+    public PlaceOfBusiness FollowedNavigation { get; set; } = null!;
 }

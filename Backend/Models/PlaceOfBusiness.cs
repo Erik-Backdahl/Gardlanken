@@ -7,7 +7,8 @@ public abstract class PlaceOfBusiness
     public required string PlaceOfBusinessGuid { get; set; } = Guid.NewGuid().ToString();
     [MaxLength(36)]
     public string? MapElementGuid { get; set; }
-    public required MapElement MapElementNavigation { get; set; }
+    public ICollection<FollowPlaceOfBusiness> Followers { get; set; } = [];
+    public MapElement MapElementNavigation { get; set; } = null!;
     [MaxLength(500)]
     public string? Address { get; set; }
     public Coordinate? Coordinates { get; set; } = new();

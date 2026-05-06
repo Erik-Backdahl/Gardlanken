@@ -1,5 +1,5 @@
 import { compareCurrentTime } from "./utils";
-
+import { jwtDecode } from "jwt-decode";
 // Contains functions for user login and logout.
 //
 // To login, a token with an expiration date is stored in localStorage.
@@ -72,11 +72,27 @@ export function removeLoginToken() {
  * @returns {*} The `token` as a JS object.
  * @private This function should not be exported.
  */
-function getLoginToken() {
+export function getLoginToken() {
   if (checkLoginToken()) {
-    console.debug(`Getting loginToken...`);
-    let token = JSON.parse(localStorage.getItem("loginToken"));
-    return token;
+    console.log("Getting loginToken...");
+
+    const token = JSON.parse(localStorage.getItem("loginToken"));
+
+    if (!token) return null;
+
+    try {
+      const decoded = jwtDecode(token);
+
+      console.log("Decoded token:", decoded);
+
+      return {
+        token,
+        decoded
+      };
+    } catch (err) {
+      console.error("Invalid token:", err);
+      return null;
+    }
   }
 }
 

@@ -7,10 +7,10 @@ public class Review
     public string ReviewGuid { get; set; } = Guid.NewGuid().ToString();
     [MaxLength(36)]
     public required string ProducerGuid { get; set; }
-    public required Producer TargetNavigation { get; set; }
+    public Producer TargetNavigation { get; set; } = null!;
     [MaxLength(36)]
     public required string OriginGuid { get; set; }
-    public required DomainUser OriginNavigation { get; set; }
+    public DomainUser OriginNavigation { get; set; } = null!;
     public int Rating { get; set; }
     [MaxLength(1000)]
     public string? Content { get; set; }

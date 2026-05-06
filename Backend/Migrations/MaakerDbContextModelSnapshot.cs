@@ -223,9 +223,8 @@ namespace Backend.Migrations
 
                     b.HasKey("FollowGuid");
 
-                    b.HasIndex("FollowedId");
-
-                    b.HasIndex("OriginGuid");
+                    b.HasIndex("OriginGuid", "FollowGuid")
+                        .IsUnique();
 
                     b.ToTable("FollowPlaceOfBusinesses");
                 });
@@ -670,13 +669,13 @@ namespace Backend.Migrations
             modelBuilder.Entity("FollowPlaceOfBusiness", b =>
                 {
                     b.HasOne("PlaceOfBusiness", "FollowedNavigation")
-                        .WithMany()
-                        .HasForeignKey("FollowedId")
+                        .WithMany("Followers")
+                        .HasForeignKey("FollowGuid")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("DomainUser", "OriginNavigation")
-                        .WithMany()
+                        .WithMany("FollowingBusiness")
                         .HasForeignKey("OriginGuid")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -932,11 +931,15 @@ namespace Backend.Migrations
 
                     b.Navigation("Following");
 
+                    b.Navigation("FollowingBusiness");
+
                     b.Navigation("OngoingOrders");
                 });
 
             modelBuilder.Entity("PlaceOfBusiness", b =>
                 {
+                    b.Navigation("Followers");
+
                     b.Navigation("MapElementNavigation")
                         .IsRequired();
                 });
