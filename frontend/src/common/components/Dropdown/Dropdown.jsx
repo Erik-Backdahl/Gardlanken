@@ -10,6 +10,9 @@ const Container = styled.div`
 const Content = styled.div`
   z-index: 1000;
   position: absolute;
+
+  ${(props) => (props.$center ? "transform: translateX(-25%);" : "")}
+
   overflow-x: hidden;
   overflow-y: auto;
   background: var(--color-text-alt);
@@ -58,6 +61,13 @@ const ItemBtn = styled.button`
   padding: var(--space-sm);
   width: 100%;
   height: 100%;
+
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--gap-s);
+
   &:hover {
     background-color: var(--color-hover);
   }
@@ -128,10 +138,10 @@ function DropdownToggle({ $inHeader, children, ...props }) {
 }
 
 // Dropdown button will open and close this component.
-function DropdownContent({ children }) {
+function DropdownContent({ $center, children }) {
   const { open } = useContext(DropdownContext); // Checks if menu is open or closed
 
-  return <Content $open={open}>{children}</Content>;
+  return <Content $center={$center} $open={open}>{children}</Content>;
 }
 
 // Dropdown list that contains every item
@@ -164,6 +174,7 @@ function DropdownItem({ $isButton, children, ...props }) {
 Dropdown.Toggle = DropdownToggle;
 /**
  * @summary Contains the actual dropdown menu. Is hidden by default and must be activated by {@linkcode Dropdown.Toggle}.
+ * @param {*} $center If set, centers the dropdown menu below the button.
  * @parent {@linkcode Dropdown}
  * @child {@linkcode Dropdown.Content}
  */

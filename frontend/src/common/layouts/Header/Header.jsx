@@ -1,11 +1,10 @@
 import styled from "styled-components";
 import { useState } from "react";
-import { useNavigate } from "react-router";
 
 import Navigation from "@/common/components/Navigation/Navigation";
 import NavigationMenu from "@/common/components/Navigation/NavigationMenu";
 import Button from "@/common/components/Button/HeaderButton";
-import { X, Menu, Search } from "lucide-react";
+import { Search } from "lucide-react";
 // import useWindowSize from "@/common/hooks/useWindowSize";
 // import { breakpointWidth } from "@/common/types/breakpoints";
 
@@ -41,17 +40,13 @@ const Left = styled.div`
 const Right = styled.div`
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   height: 100%;
 `;
 
 export default function Header() {
-  const [isShown, setIsShown] = useState(false);
-  const toggleMobileMenu = () => {
-    setIsShown(!isShown);
-  };
   // const size = useWindowSize();
   const [showSearch, setShowSearch] = useState(false);
-  const navigate = useNavigate();
 
   return (
     <>
