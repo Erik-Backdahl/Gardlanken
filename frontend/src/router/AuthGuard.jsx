@@ -9,7 +9,7 @@ import { Navigate, Outlet } from "react-router-dom";
 export default function AuthGuard() {
   if (checkLoginToken()) {
     console.log(`Redirected to user page.`);
-    return <Navigate to="/user/:userid" />;
+    return <Navigate to="/user/:userid" replace/>;
   } else {
     return <Outlet />;
   }

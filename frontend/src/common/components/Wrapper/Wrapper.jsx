@@ -1,10 +1,18 @@
 import styled from "styled-components";
 
 const Wrap = styled.div`
-  min-height: 100%;
-  min-width: 100%;
+  min-height: ${(props) => (props.$stretch ? "100%" : "initial")};
+  min-width: ${(props) => (props.$stretch ? "100%" : "initial")};
 
   background: ${(props) => props.$background || "transparent"};
+
+  margin: ${(props) =>
+    (props.$margin === undefined && "0") ||
+    (props.$margin === "xs" && "var(--space-xs)") ||
+    (props.$margin === "s" && "var(--space-sm)") ||
+    (props.$margin === "m" && "var(--space-md)") ||
+    (props.$margin === "l" && "var(--space-lg)") ||
+    (props.$margin === "xl" && "var(--space-xl)")};
 
   padding: ${(props) =>
     (props.$padding === "xs" && "4px") ||
@@ -16,18 +24,20 @@ const Wrap = styled.div`
 `;
 
 /**
- * Basic parent component that provides padding and background for its {@linkcode children} components.
+ * Basic parent component that provides margin, padding and background for its {@linkcode children} components.
  *
  * @param {*} $background Set this component's background color or image. If none is set, background is `transparent`.
- * @example <Wrapper $background={"var(--color-primary)"}></Wrapper>
+ * @example <Wrapper $background={"transparent"}></Wrapper>
+ * @param {*} $margin Sets margin size.
  * @param {*} $padding Sets padding size. The values are:
  * @example
  * <Wrapper $padding={"xs"}></Wrapper>
  * <Wrapper $padding={"s"}></Wrapper>
- * <Wrapper $padding={"m"}></Wrapper> // Default
+ * <Wrapper $padding={"m"}></Wrapper>
  * <Wrapper $padding={"l"}></Wrapper>
  * <Wrapper $padding={"xl"}></Wrapper>
  * <Wrapper $padding={"2xl"}></Wrapper>
+ * @param {*} $stretch If set, this component will fill up available space in parent component.
  * @param {*} as Changes this component to a different HTML element (polymorphism). By default, {@linkcode Wrapper} is a div.
  * @example
  * // This example transforms the Wrapper into a section.
@@ -36,9 +46,26 @@ const Wrap = styled.div`
  * @param {*} id Set this component's HTML id.
  * @param {*} children Child components between the {@linkcode Wrapper} tags.
  */
-export default function Wrapper({ $background, $padding, as, className, id, children }) {
+export default function Wrapper({
+  $background,
+  $margin,
+  $padding,
+  $stretch,
+  as,
+  className,
+  id,
+  children,
+}) {
   return (
-    <Wrap $background={$background} $padding={$padding} as={as} className={className} id={id}>
+    <Wrap
+      $background={$background}
+      $margin={$margin}
+      $padding={$padding}
+      $stretch={$stretch}
+      as={as}
+      className={className}
+      id={id}
+    >
       {children}
     </Wrap>
   );

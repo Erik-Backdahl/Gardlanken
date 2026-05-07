@@ -7,29 +7,42 @@ import AuthGuard from "./AuthGuard";
 // Pages can be found in:
 //   ./src/common/pages/                   for common generic pages
 //   ./src/features/<feature-name>/pages/  for pages specfic to a feature
-import PageNotFound from "@/common/pages/PageNotFound";
-import PageHome from "@/common/pages/PageHome";
-import PageAboutUs from "@/common/pages/PageAboutUs";
-import PageUserProfile from "@/features/user/pages/PageUserProfile";
+import Page from "@/common/pages";
 import PageLogin from "@/features/auth/pages/PageLogin";
 import PageRegister from "@/features/auth/pages/PageRegister";
 import PageAuth from "@/features/auth/pages/PageAuth";
 import PageRedirect from "@/features/auth/pages/PageRedirect";
-import PageTest from "@/common/pages/PageTest";
+
 
 const routes = createBrowserRouter([
   {
     path: "/",
     element: <App />,
-    errorElement: <PageNotFound />,
+    errorElement: <Page.NotFound />,
     children: [
       {
         index: true,
-        element: <PageHome />,
+        element: <Page.Home />,
       },
       {
         path: "/om-oss",
-        element: <PageAboutUs />,
+        element: <Page.AboutUs />,
+      },
+      {
+        path: "/search",
+        element: <Page.Search />,
+      },
+      {
+        path: "/produkt",
+        element: <Page.Product />,
+      },
+      {
+        path: "/reko",
+        element: <Page.Reko />,
+      },
+      {
+        path: "/producent",
+        element: <Page.Producer />,
       },
       {
         // WIP: Testing user page routing
@@ -42,33 +55,33 @@ const routes = createBrowserRouter([
           },
         ],
       },
-    ],
-  },
-  {
-    path: "/auth",
-    element: <AuthGuard />,
-    children: [
       {
-        index: true,
-        element: <PageAuth />,
-      },
-      {
-        path: "logga-in",
-        element: <PageLogin />,
-      },
-      {
-        path: "registrera",
-        element: <PageRegister />,
-      },
-      {
-        path: "redirect",
-        element: <PageRedirect url={"/google"} />,
+        path: "/auth",
+        element: <AuthGuard />,
+        children: [
+          {
+            index: true,
+            element: <PageAuth />,
+          },
+          {
+            path: "logga-in",
+            element: <PageLogin />,
+          },
+          {
+            path: "registrera",
+            element: <PageRegister />,
+          },
+          {
+            path: "redirect",
+            element: <PageRedirect url={"/google"} />,
+          },
+        ],
       },
     ],
   },
   {
     path: "test",
-    element: <PageTest />,
+    element: <Page.Test />,
   },
 ]);
 
