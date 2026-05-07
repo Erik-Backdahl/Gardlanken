@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Text;
 using Azure.Core;
 using Azure.Messaging;
+using Backend.EndpointMappings;
 using Backend.Repositories;
 using Backend.Repositories.IRepositories;
 using Backend.Services;
@@ -126,9 +127,22 @@ namespace Maaker
 
 
             // Register services
+            // Repositories
             builder.Services.AddScoped<ICheckoutRepository, CheckoutRepository>();
+            builder.Services.AddScoped<IFollowRepository, FollowRepository>();
+            builder.Services.AddScoped<INewUserRepository, NewUserRepository>();
+            builder.Services.AddScoped<IPictureRepostitory, PictureRepository>();
+            builder.Services.AddScoped<IProductRepository, ProductRepository>();
+            builder.Services.AddScoped<IRekoRingRepository, RekoRingRepository>();
+
+            // Services
             builder.Services.AddScoped<ICheckoutService, CheckoutService>();
-            
+            builder.Services.AddScoped<INewUserService, NewUserService>();
+            builder.Services.AddScoped<IPictureService, PictureService>();
+            builder.Services.AddScoped<IProductService, ProductService>();
+            builder.Services.AddScoped<IProfileService, ProfileService>();
+            builder.Services.AddScoped<ITestservices, TestService>();
+            builder.Services.AddScoped<Mockdata>();
 
             var app = builder.Build();
 
@@ -197,6 +211,11 @@ namespace Maaker
             });
 
             AuthenticationMapping.ConfigureEndpoints(app);
+            CheckoutMapping.ConfigureEndpoints(app);
+            PictureMapping.ConfigureEndpoints(app);
+            ProductMapping.ConfigureEndpoints(app);
+            ProfileMapping.ConfigureEndpoints(app);
+            TestMappings.ConfigureEndpoints(app);
 
             // Run ONCE at the end
             app.Run();
