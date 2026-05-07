@@ -4,8 +4,6 @@ public class PictureMapping
 {
     public static void ConfigureEndpoints(WebApplication app)
     {
-        // PROFILE PICTURE
-
         app.MapPost("/upload/profile-picture/{userGuid}", async (
             string userGuid,
             IFormFile file,
