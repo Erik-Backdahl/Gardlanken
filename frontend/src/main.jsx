@@ -3,6 +3,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
+import { AuthProvider } from "./features/auth/hooks/useAuth";
 import routes from "./router/routes";
 import GlobalStyle from "./styles/GlobalStyles";
 
@@ -11,7 +12,9 @@ import GlobalStyle from "./styles/GlobalStyles";
 //   If not - shows .src/common/pages/PageNotFound as a failsafe
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <GlobalStyle />
-    <RouterProvider router={routes} />
+    <AuthProvider>
+      <GlobalStyle />
+      <RouterProvider router={routes} />
+    </AuthProvider>
   </StrictMode>,
 );

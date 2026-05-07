@@ -8,7 +8,6 @@
   --font-text: Helvetica, sans-serif;
   --font-title: Helvetica, sans-serif;
 
-
   /*Font storlekar*/
   --font-size-s: 14px;
   --font-size-m: 16px;
@@ -22,8 +21,9 @@
   --font-weight-bold: 600;
 
   /*Border variables*/
-  /*Used for border radius*/
+  /*Used for corners*/
   --border-radius-button: 16px;
+  --border-radius-menu: 8px;
 
   /*Used for border styling*/
   --border-default: 1px solid var(--color-primary);
@@ -36,6 +36,9 @@
   --space-lg: 24px;
   --space-xl: 40px;
 
+  --gap-s: 8px;
+  --gap-m: 16px;
+  --gap-l: 24px;
 
   /*shadow*/
   --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.08);
@@ -59,14 +62,14 @@
   --color-accent: rgb(6, 68, 24);
   --color-text: #000000;
   --color-text-alt: #ffffff;
-  --color-white: white;
-  --color-black: black;
+  --color-white: #ffffff;
+  --color-black: #000000;
   /*Default value, light mode*/
-  --color-red:#e93147;
+  --color-red: #e93147;
   --color-green: #08b94e;
-  --color-orange:	#ec7500;
-  --color-yellow:	#e0ac00;
-  --color-green:	#08b94e;
+  --color-orange: #ec7500;
+  --color-yellow: #e0ac00;
+  --color-green: #08b94e;
   --color-cyan: #00bfbc;
   --color-blue: #086ddd;
   --color-purple: #7852ee;
@@ -75,13 +78,20 @@
   --color-primary-transparent-25: rgba(191, 79, 116, 0.25);
   --color-primary-transparent-50: rgba(191, 79, 116, 0.5);
 
+  /*Semantic colours*/
+  --color-hover: rgba(0, 0, 0, 0.25);
+  --color-hover-alt: rgba(255, 255, 255, 0.25);
+  --color-black-transparent-25: rgba(0, 0, 0, 0.25);
+  --color-black-transparent-50: rgba(0, 0, 0, 0.5);
+  --color-black-transparent-75: rgba(0, 0, 0, 0.75);
+
   /*Semantic varibles*/
   /*Used to create a bridge between raw color values (primitives)*/
   --background-modifier-hover: var(--color-red);
   --background-modifier-border: var(--color-green);
 
-
-
+  --header-height: 56px;
+  --layout-inline-padding: max(var(--space-xs), calc(50vw - 512.5px));
 }
 
 .dark {
@@ -92,4 +102,7 @@
   --color-accent: #78bc81;
   --color-text: #ffffff;
   --color-text-alt: #000000;
+
+  --color-hover: rgba(255, 255, 255, 0.25);
+  --color-hover-alt: rgba(0, 0, 0, 0.25);
 }

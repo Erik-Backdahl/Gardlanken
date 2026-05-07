@@ -5,10 +5,16 @@ const Btn = styled.button`
   border: none;
   min-height: 24px;
   min-width: 24px;
+
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: center;
+  align-items: center;
+
   height: ${(props) => (props.$stretch ? "100%" : "initial")};
   width: ${(props) => (props.$stretch ? "100%" : "initial")};
 
-  padding: var(--box-spacing-xs) var(--box-spacing-s);
+  padding: var(--space-sm) var(--space-md);
   color: ${(props) =>
     (props.$variant === undefined && "var(--color-primary)") ||
     (props.$variant === "transparent" && "var(--color-text)") ||
@@ -24,7 +30,12 @@ const Btn = styled.button`
     (props.$variant === "transparent" && "none") ||
     (props.$variant === "primary" && "2px solid var(--color-primary)")};
 
-  border-radius: ${(props) => (props.$corner ? "4px" : "var(--border-radius-button)")};
+  border-radius: ${(props) => (props.$corner ? "0" : "var(--border-radius-button)")};
+
+& a {
+  height: 100%;
+  width: 100%;
+}
 
 &:disabled {
     {/* Button styling when disabled */}
@@ -41,7 +52,7 @@ const Btn = styled.button`
 
     background: ${(props) =>
       (props.$variant === undefined && "var(--color-primary)") ||
-      (props.$variant === "transparent" && "none") ||
+      (props.$variant === "transparent" && "var(--color-hover)") ||
       (props.$variant === "primary" && "var(--color-white)")};
 
     ${(props) => props.$variant === "primary" && "outline: 2px solid var(--color-primary);"}
@@ -83,6 +94,7 @@ const Btn = styled.button`
  * @example
  * // Creating a toggle light/dark mode button.
  * <Button onClick={() => setDarkMode(!dark)} >
+ * @param {*} ref Set this components ref.
  * @param {*} children An array that is nestled between {@linkcode Button} tags.
  * @example
  * <Button>I am a child element</Button>
@@ -95,6 +107,7 @@ export default function Button({
   disabled,
   id,
   onClick,
+  ref,
   children,
 }) {
   return (
@@ -106,6 +119,7 @@ export default function Button({
       disabled={disabled}
       id={id}
       onClick={onClick}
+      ref={ref}
     >
       {children}
     </Btn>

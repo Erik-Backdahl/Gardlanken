@@ -1,15 +1,17 @@
+import styled from "styled-components";
+import { useState } from "react";
+import { useNavigate } from "react-router";
+
 import Navigation from "@/common/components/Navigation/Navigation";
 import NavigationMenu from "@/common/components/Navigation/NavigationMenu";
-import Button from "@/common/components/Button/Button.jsx";
-import Icon from "@/common/components/Icon/Icon.jsx";
+import Button from "@/common/components/Button/HeaderButton";
 import { X, Menu, Search } from "lucide-react";
-import { useState } from "react";
-import styled from "styled-components";
 // import useWindowSize from "@/common/hooks/useWindowSize";
 // import { breakpointWidth } from "@/common/types/breakpoints";
 
-// Placehold path. Update when we get the actual logo.
-import pathToLogo from "../../../assets/images/hero.png";
+import { LayoutWrapper } from "@/common/components/Wrapper";
+import Flexbox from "@/common/components/Flexbox/Flexbox";
+import Logo from "@/common/components/Logo/Logo";
 
 const SearchBar = styled.div`
   display: flex;
@@ -20,23 +22,26 @@ const SearchBar = styled.div`
 `;
 
 const HeaderBar = styled.header`
-  height: 56px;
+  z-index: 100;
+  position: fixed;
+  top: 0;
+
   background: var(--color-primary);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  height: var(--header-height);
+  width: 100%;
 `;
 
 const Left = styled.div`
   display: flex;
   align-items: center;
   gap: 16px;
+  height: 100%;
 `;
 
 const Right = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
+  height: 100%;
 `;
 
 export default function Header() {
@@ -46,22 +51,22 @@ export default function Header() {
   };
   // const size = useWindowSize();
   const [showSearch, setShowSearch] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <>
       <HeaderBar>
-        <Left>
-          <Icon src={pathToLogo} alt="Logo" />
-        </Left>
-        <Right>
-          <Navigation onSearchClick={() => setShowSearch(!showSearch)} />{" "}
-          <div>
-            <Button onClick={toggleMobileMenu}>
-              {isShown && <X size={24} />}
-              {!isShown && <Menu size={24} />}
-            </Button>
-          </div>
-        </Right>
+        <LayoutWrapper as={"nav"}>
+          <Flexbox $justify="space-between" $align="center">
+            <Left>
+              <Logo />
+            </Left>
+            <Right>
+              <Navigation onSearchClick={() => setShowSearch(!showSearch)} />
+              <NavigationMenu />
+            </Right>
+          </Flexbox>
+        </LayoutWrapper>
       </HeaderBar>
       {showSearch && (
         <div style={{ padding: "12px 16px", background: "var(--color-secondary)" }}>
@@ -71,7 +76,6 @@ export default function Header() {
           </SearchBar>
         </div>
       )}
-      {isShown && <NavigationMenu />}
     </>
   );
 }

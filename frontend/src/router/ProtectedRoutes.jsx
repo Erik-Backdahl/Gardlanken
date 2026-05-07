@@ -11,6 +11,6 @@ export default function ProtectedRoutes() {
     return <Outlet />;
   } else {
     console.log(`Redirected to auth page.`);
-    return <Navigate to="/auth/logga-in" />;
+    return <Navigate to="/auth/logga-in" replace/>;
   }
 }
