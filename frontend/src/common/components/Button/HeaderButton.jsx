@@ -11,10 +11,10 @@ const Btn = styled.button`
   outline: none;
 
   padding-top: var(--space-sm);
-  padding-inline: 4px;
+  padding-inline: var(--space-xs);
   min-width: var(--header-height);
   height: var(--header-height);
-  width: max-content;
+  width: 100%;
 
   &:hover {
     background-color: var(--color-hover);
