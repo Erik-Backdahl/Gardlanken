@@ -14,7 +14,7 @@ public class Product
     public ICollection<OngoingOrder> OngoingOrders { get; set; } = [];
 
     [MaxLength(500)]
-    public string? ImagePath { get; set; }
+    public string? PathToDisplayImage { get; set; }
 
     public decimal PriceSek { get; set; }
 

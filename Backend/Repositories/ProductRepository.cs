@@ -28,7 +28,7 @@ namespace Backend.Repositories
                 throw new KeyNotFoundException($"Product {productGuid} not found");
 
             Product.Title = updatedProduct.Title;
-            Product.ImagePath = updatedProduct.ImagePath;
+            Product.PathToDisplayImage = updatedProduct.PathToDisplayImage;
             Product.Note = updatedProduct.Note;
             Product.PriceSek = updatedProduct.PriceSek;
             Product.Categories = updatedProduct.Categories;
@@ -52,7 +52,7 @@ namespace Backend.Repositories
                 ProductGuid = product.ProductGuid,
                 Title = product.Title,
                 OwnerGuid = product.OwnerGuid,
-                ImagePath = product.ImagePath,
+                ImagePath = product.PathToDisplayImage,
                 Note = product.Note,
                 PriceSek = product.PriceSek,
                 Categories = product.Categories.ToList(),
@@ -72,7 +72,7 @@ namespace Backend.Repositories
                     ProductGuid = p.ProductGuid,
                     Title = p.Title,
                     OwnerGuid = p.OwnerGuid,
-                    ImagePath = p.ImagePath,
+                    ImagePath = p.PathToDisplayImage,
                     PriceSek = p.PriceSek,
                     Categories = p.Categories.ToList(),
                     InStock = p.InStock
@@ -93,7 +93,7 @@ namespace Backend.Repositories
                     ProductGuid = p.ProductGuid,
                     Title = p.Title,
                     OwnerGuid = p.OwnerGuid,
-                    ImagePath = p.ImagePath,
+                    ImagePath = p.PathToDisplayImage,
                     PriceSek = p.PriceSek,
                     Categories = p.Categories.ToList(),
                     InStock = p.InStock
@@ -114,7 +114,7 @@ namespace Backend.Repositories
                     ProductGuid = p.ProductGuid,
                     Title = p.Title,
                     OwnerGuid = p.OwnerGuid,
-                    ImagePath = p.ImagePath,
+                    ImagePath = p.PathToDisplayImage,
                     PriceSek = p.PriceSek,
                     Categories = p.Categories.ToList(),
                     InStock = p.InStock

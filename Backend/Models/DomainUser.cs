@@ -12,6 +12,8 @@ public class DomainUser
     public required string FirstName { get; set; }
     [MaxLength(100)]
     public required string LastName { get; set; }
+    public string? PathToProfilePicture { get; set; }
+    public string? PathToBackgroundPicture { get; set; }
     public ICollection<Review> CreatedReviews { get; set; } = [];
     public ICollection<FollowProducer> Following { get; set; } = [];
     public ICollection<FollowProducer> Followers { get; set; } = [];

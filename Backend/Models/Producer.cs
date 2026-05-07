@@ -4,4 +4,5 @@ public class Producer : DomainUser
     public ICollection<Product> Products { get; set; } = [];
     public ICollection<Review> ReceivedReviews { get; set; } = [];
     public ICollection<RekoRing> RekoRings { get; set; } = [];
+    public string? IntroText { get; set; }
 }
