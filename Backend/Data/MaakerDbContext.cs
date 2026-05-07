@@ -133,7 +133,7 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
         {
             entity.HasKey(p => p.ProductGuid);
             entity.Property(p => p.Title).HasMaxLength(100);
-            entity.Property(p => p.ImagePath).HasMaxLength(500);
+            entity.Property(p => p.PathToDisplayImage).HasMaxLength(500);
             entity.Property(p => p.Note).HasMaxLength(1000);
             entity.Property(p => p.PriceSek).HasColumnType("decimal(18,2)");
 

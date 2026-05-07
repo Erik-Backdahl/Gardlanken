@@ -198,6 +198,12 @@ namespace Backend.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("PathToBackgroundPicture")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PathToProfilePicture")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("UserGuid");
 
                     b.ToTable("Users", (string)null);
@@ -242,8 +248,6 @@ namespace Backend.Migrations
 
                     b.HasIndex("OriginGuid", "FollowedId")
                         .IsUnique();
-
-                    b.HasIndex("OriginGuid");
 
                     b.ToTable("FollowPlaceOfBusinesses");
                 });
@@ -505,10 +509,6 @@ namespace Backend.Migrations
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
-                    b.Property<string>("ImagePath")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
                     b.Property<bool>("InStock")
                         .HasColumnType("bit");
 
@@ -520,6 +520,10 @@ namespace Backend.Migrations
                         .IsRequired()
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
+
+                    b.Property<string>("PathToDisplayImage")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<decimal>("PriceSek")
                         .HasColumnType("decimal(18,2)");
@@ -578,6 +582,9 @@ namespace Backend.Migrations
                 {
                     b.HasBaseType("DomainUser");
 
+                    b.Property<string>("IntroText")
+                        .HasColumnType("nvarchar(max)");
+
                     b.ToTable("Producers", (string)null);
                 });
 
@@ -590,6 +597,9 @@ namespace Backend.Migrations
 
                     b.Property<DateTime>("NextPickup")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("PathToBackgroundPicture")
+                        .HasColumnType("nvarchar(max)");
 
                     b.ToTable("RekoRings", (string)null);
                 });
