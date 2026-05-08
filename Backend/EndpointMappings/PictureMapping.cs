@@ -44,7 +44,8 @@ public class PictureMapping
 
                 return Results.Problem(ex.Message);
             }
-        });
+        }).DisableAntiforgery()
+        .Accepts<IFormFile>("multipart/form-data");
 
         app.MapDelete("/remove/profile-picture/{userGuid}", async (
             string userGuid,
@@ -97,7 +98,8 @@ public class PictureMapping
 
                 return Results.Problem(ex.Message);
             }
-        });
+        }).DisableAntiforgery()
+        .Accepts<IFormFile>("multipart/form-data");
 
         app.MapDelete("/remove/user-background-picture/{userGuid}", async (
             string userGuid,
@@ -150,7 +152,8 @@ public class PictureMapping
 
                 return Results.Problem(ex.Message);
             }
-        });
+        }).DisableAntiforgery()
+        .Accepts<IFormFile>("multipart/form-data");
 
         app.MapDelete("/remove/reko-ring-background-picture/{rekoRingGuid}", async (
             string rekoRingGuid,
@@ -203,7 +206,8 @@ public class PictureMapping
 
                 return Results.Problem(ex.Message);
             }
-        });
+        }).DisableAntiforgery()
+        .Accepts<IFormFile>("multipart/form-data");
 
         app.MapDelete("/remove/product-picture/{productGuid}", async (
             string productGuid,
