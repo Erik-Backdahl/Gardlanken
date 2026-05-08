@@ -23,47 +23,48 @@ export default function Navigation() {
   return (
     <>
       <NavList>
-            <NavItem>
-              <Button>
-                <Search size={24} /> Sök
-              </Button>
-            </NavItem>
-            <NavItem>
-              {checkLoginToken() && (
-                <Button>
-                  Logga in
-                </Button>
-              )}
-              {!checkLoginToken() && (
-                <Dropdown>
-                  <Dropdown.Toggle $inHeader>
-                    <CircleUserRound size={24} /> Profil
-                  </Dropdown.Toggle>
-                  <Dropdown.Content $center>
-                    <Dropdown.List>
-                      <Dropdown.Item $isButton>
-                        <Bell size={20} />
-                        Notiser
-                      </Dropdown.Item>
-                      <Dropdown.Item $isButton>
-                        <Toolbox size={20} />
-                        Inställningar
-                      </Dropdown.Item>
-                      <Dropdown.Item $isButton>
-                        <LogOut size={20} />
-                        Logga ut
-                      </Dropdown.Item>
-                    </Dropdown.List>
-                  </Dropdown.Content>
-                </Dropdown>
-              )}
-            </NavItem>
+        <NavItem>
+          <Button>
+            <Search size={24} /> Sök
+          </Button>
+        </NavItem>
+        <NavItem>
+          {!checkLoginToken() && (
+            <Button onClick={() => navigate("/auth")}>
+              <CircleUserRound size={24} />
+              Logga in
+            </Button>
+          )}
+          {checkLoginToken() && (
+            <Dropdown>
+              <Dropdown.Toggle $inHeader>
+                <CircleUserRound size={24} /> Profil
+              </Dropdown.Toggle>
+              <Dropdown.Content $center>
+                <Dropdown.List>
+                  <Dropdown.Item $isButton>
+                    <Bell size={20} />
+                    Notiser
+                  </Dropdown.Item>
+                  <Dropdown.Item $isButton>
+                    <Toolbox size={20} />
+                    Inställningar
+                  </Dropdown.Item>
+                  <Dropdown.Item $isButton>
+                    <LogOut size={20} />
+                    Logga ut
+                  </Dropdown.Item>
+                </Dropdown.List>
+              </Dropdown.Content>
+            </Dropdown>
+          )}
+        </NavItem>
 
-            <NavItem>
-              <Button onClick={() => navigate("/")}>
-                <ShoppingBasket size={24} /> Checkout
-              </Button>
-            </NavItem>
+        <NavItem>
+          <Button onClick={() => navigate("/")}>
+            <ShoppingBasket size={24} /> Checkout
+          </Button>
+        </NavItem>
       </NavList>
     </>
   );

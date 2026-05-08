@@ -2,72 +2,44 @@ import styled from "styled-components";
 
 // Stora kort
 export function Card({
-    productGuid,
-    title,
-    ownerGuid,
-    imagePath,
-    priceSek,
-    categories,
-    inStock,
-    ...props
-  }) {
-
+  productGuid,
+  title,
+  ownerGuid,
+  imagePath,
+  priceSek,
+  categories,
+  inStock,
+  ...props
+}) {
   return (
     <CardContainer {...props}>
-      <CardImage
-        src={imagePath}
-        alt={title}
-      />
+      <CardImage src={imagePath} alt={title} />
 
       <CardContent>
         <Title>{title}</Title>
 
         <Price>{priceSek} kr</Price>
 
-        <Category>
-          {categories?.join(", ")}
-        </Category>
+        <Category>{categories?.join(", ")}</Category>
 
-        <Stock>
-          {inStock ? "I lager" : "Slut i lager"}
-        </Stock>
-
+        <Stock>{inStock ? "I lager" : "Slut i lager"}</Stock>
       </CardContent>
     </CardContainer>
   );
 }
 
 //Små kort
-export function SmallCard({
-    title,
-    imagePath,
-    priceSek,
-    categories,
-    ...props
-  }) {
-
+export function SmallCard({ productGuid, title, imagePath, priceSek, categories, ...props }) {
   return (
     <SmallCardContainer {...props}>
-
-      <SmallImage
-        src={imagePath}
-        alt={title}
-      />
+      <SmallImage src={imagePath} alt={title} />
 
       <SmallContent>
+        <SmallTitle>{title}</SmallTitle>
 
-        <SmallTitle>
-          {title}
-        </SmallTitle>
+        <SmallCategory>{categories?.join(", ")}</SmallCategory>
 
-        <SmallCategory>
-          {categories?.join(", ")}
-        </SmallCategory>
-
-        <SmallPrice>
-          {priceSek} kr
-        </SmallPrice>
-
+        <SmallPrice>{priceSek} kr</SmallPrice>
       </SmallContent>
     </SmallCardContainer>
   );
@@ -76,20 +48,14 @@ export function SmallCard({
 // Grid
 export const CardRow = styled.div`
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(220px, 1fr)
-  );
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
   padding: 20px;
   min-width: 300px;
   overflow-x: scroll;
 
   @media (max-width: 768px) {
-    grid-template-columns: repeat(
-      2,
-      160px
-    );
+    grid-template-columns: repeat(2, 160px);
     justify-content: start;
   }
 `;
@@ -140,7 +106,6 @@ const Stock = styled.p`
   font-size: 14px;
   margin-top: 8px;
 `;
-
 
 // Små cards styling
 

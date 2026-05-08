@@ -15,6 +15,7 @@ const Btn = styled.button`
   width: ${(props) => (props.$stretch ? "100%" : "initial")};
 
   padding: var(--space-sm) var(--space-md);
+
   color: ${(props) =>
     (props.$variant === undefined && "var(--color-primary)") ||
     (props.$variant === "transparent" && "var(--color-text)") ||
@@ -25,10 +26,11 @@ const Btn = styled.button`
     (props.$variant === "transparent" && "none") ||
     (props.$variant === "primary" && "var(--color-primary)")};
 
-  outline: ${(props) =>
-    (props.$variant === undefined && "2px solid var(--color-primary)") ||
+  /* box-shadow:inset sets the actual border. */
+  box-shadow:inset ${(props) =>
+    (props.$variant === undefined && "0 0 0 2px var(--color-primary)") ||
     (props.$variant === "transparent" && "none") ||
-    (props.$variant === "primary" && "2px solid var(--color-primary)")};
+    (props.$variant === "primary" && "0 0 0 2px var(--color-primary)")};
 
   border-radius: ${(props) => (props.$corner ? "0" : "var(--border-radius-button)")};
 
@@ -54,8 +56,6 @@ const Btn = styled.button`
       (props.$variant === undefined && "var(--color-primary)") ||
       (props.$variant === "transparent" && "var(--color-hover)") ||
       (props.$variant === "primary" && "var(--color-white)")};
-
-    ${(props) => props.$variant === "primary" && "outline: 2px solid var(--color-primary);"}
   }
 
   &:not(:disabled):active {
@@ -70,8 +70,6 @@ const Btn = styled.button`
       (props.$variant === undefined && "var(--color-primary)") ||
       (props.$variant === "transparent" && "none") ||
       (props.$variant === "primary" && "var(--color-white)")};
-
-    ${(props) => props.$variant === "primary" && "outline: 2px solid var(--color-primary);"}
   }
 `;
 
@@ -109,6 +107,7 @@ export default function Button({
   onClick,
   ref,
   children,
+  ...props
 }) {
   return (
     <Btn
@@ -120,6 +119,7 @@ export default function Button({
       id={id}
       onClick={onClick}
       ref={ref}
+      {...props}
     >
       {children}
     </Btn>

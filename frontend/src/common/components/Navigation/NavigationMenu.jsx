@@ -39,7 +39,7 @@ const NavList = styled.ul`
   align-items: center;
   list-style: none;
   width: 100%;
-  
+
 `;
 const NavItem = styled.li`
   width: 100%;
@@ -87,10 +87,10 @@ export default function NavigationMenu() {
       <NavMenu $open={open}>
         <NavList>
           <NavItem>
-            <NavBtn onClick={() => navigate("/reko")}>Hitta REKO-ringar</NavBtn>
+            <NavBtn onClick={() => navigate("/reko/:rekoId")}>Hitta REKO-ringar</NavBtn>
           </NavItem>
           <NavItem>
-            <NavBtn onClick={() => navigate("/producent")}>Hitta producenter</NavBtn>
+            <NavBtn onClick={() => navigate("/producent/:producerId")}>Hitta producenter</NavBtn>
           </NavItem>
         </NavList>
         <NavList>

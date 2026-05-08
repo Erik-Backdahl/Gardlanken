@@ -8,7 +8,6 @@ const Btn = styled.button`
 
   background: none;
   border: none;
-  outline: none;
 
   padding-top: var(--space-sm);
   padding-inline: var(--space-xs);
