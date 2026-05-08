@@ -80,7 +80,7 @@ const routes = createBrowserRouter([
     ],
   },
   {
-    path: "test",
+    path: "/test",
     element: <Page.Test />,
   },
 ]);

@@ -1,22 +1,37 @@
-import Button from "../components/Button/Button";
-import Container from "../layouts/Container/Container";
+import { Card, CardRow } from "../../features/product/components/Card";
 
-export default function PageAboutUs() {
+function PageTest() {
   return (
-    <>
-      <title>Test</title>
-      <h1>Testsida</h1>
-      <Container padding="m">
-        <Container padding="xs">
-          <Button />
+    <div>
+      <h1>Test Page</h1>
 
-        </Container>
-        <Container padding="s" margin="xl" style="menu">
-          <Button />
+      <CardRow>
+        <Card
+          image="https://placehold.co/300x200"
+          title="Fläskfilé"
+          subtitle="UTEGRIS"
+          price="289"
+          priceUnit="kr/kg"
+        />
 
-        </Container>
+        <Card
+          image="https://placehold.co/300x200"
+          title="Surdegsbröd"
+          subtitle="DINKEL"
+          price="55"
+          priceUnit="kr"
+        />
 
-      </Container>
-    </>
+        <Card
+          image="https://placehold.co/300x200"
+          title="Smör"
+          subtitle="GÅRDSMEJERI"
+          price="48"
+          priceUnit="kr"
+        />
+      </CardRow>
+    </div>
   );
 }
+
+export default PageTest;
