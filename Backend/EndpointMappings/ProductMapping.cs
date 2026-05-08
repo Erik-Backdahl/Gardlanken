@@ -15,7 +15,7 @@ public class ProductMapping
         app.MapPut("/products/{productGuid}", async (string productGuid, CreateOrUpdateProductDTO dto, IProductService productService) =>
         {
             await productService.UpdateProductAsync(productGuid, dto);
-            return Results.NoContent();
+            return Results.Ok();
         });
 
         app.MapGet("/products/{productGuid}", async (string productGuid, IProductService productService) =>

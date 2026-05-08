@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Collections.Generic;
 
 namespace Backend.DTOs
@@ -10,11 +9,9 @@ namespace Backend.DTOs
         public string? ImagePath { get; set; }
         public string? Note { get; set; } = null!;
         public decimal PriceSek { get; set; }
-        public List<int> CategoryIds { get; set; } = [];
+        public List<CategoryDTO> Categories { get; set; } = [];
         public ProductType ProductType { get; set; }
         public bool InStock { get; set; } = true;
         public int Quantity { get; set; }
-
-
     }
 }
