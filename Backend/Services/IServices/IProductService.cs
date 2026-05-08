@@ -11,5 +11,6 @@ namespace Backend.Services.IServices
         Task<List<ProductLimitedInfoDTO>> GetManyProductsByCategory(int numberOfProducts, string[] filterCategories);
         Task<List<ProductLimitedInfoDTO>> GetManyProductsByCategoryAndRekoRing(int numberOfProducts, string[] filterCategories, string rekoRingGuid);
         Task<bool> DeleteProductAsync(string userGuid, string productGuid);
+        public Task<List<CategoryDTO>> GetAllCategoriesAsync();
     }
 }
