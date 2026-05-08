@@ -24,24 +24,11 @@ public class ProductMapping
             return product is not null ? Results.Ok(product) : Results.NotFound();
         });
 
-        /* app.MapGet("/products", async (int numberOfProducts, string? rekoRingGuid, IProductService productService) =>
-        { // WILL NOT BE USED MAYBE
-            var products = await productService.GetManyProductsAsync(numberOfProducts, rekoRingGuid);
-            return Results.Ok(products);
-        }); */
-
-        app.MapGet("/products/by-category", async (int numberOfProducts, string[] filterCategories, IProductService productService) =>
+        app.MapPost("/products/filter", async (
+            [FromBody] ProductFilterDTO filter,
+            IProductService productService) =>
         {
-            var products = await productService.GetManyProductsByCategory(numberOfProducts, filterCategories);
-            return Results.Ok(products);
-        });
-
-        app.MapGet("/products/by-category-and-reko-ring/{rekoRingGuid}", async (
-            [FromQuery] int numberOfProducts,
-            [FromQuery] string[] filterCategories,
-            [FromRoute] string rekoRingGuid, IProductService productService) =>
-        {
-            var products = await productService.GetManyProductsByCategoryAndRekoRing(numberOfProducts, filterCategories, rekoRingGuid);
+            var products = await productService.GetFilteredProductsAsync(filter);
             return Results.Ok(products);
         });
 

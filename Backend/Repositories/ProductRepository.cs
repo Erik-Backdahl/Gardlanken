@@ -72,34 +72,40 @@ namespace Backend.Repositories
                 Quantity = product.Quantity
             };
         }
-
-        public async Task<List<ProductLimitedInfoDTO>> GetManyProductsAsync(int numberOfProducts, string rekoRingGuid)
+        public async Task<List<ProductLimitedInfoDTO>> GetFilteredProductsAsync(ProductFilterDTO filter)
         {
-            var products = await dbContext.Products
-                .Where(p => p.OwnerNavigation.RekoRings.Any(r => r.PlaceOfBusinessGuid == rekoRingGuid))
-                .OrderBy(p => p.Title)
-                .Take(numberOfProducts)
-                .Select(p => new ProductLimitedInfoDTO
-                {
-                    ProductGuid = p.ProductGuid,
-                    Title = p.Title,
-                    OwnerGuid = p.OwnerGuid,
-                    ImagePath = p.PathToDisplayImage,
-                    PriceSek = p.PriceSek,
-                    Categories = p.Categories.ToList(),
-                    InStock = p.InStock
-                })
-                .ToListAsync();
-
-            return products;
-        }
-        public async Task<List<ProductLimitedInfoDTO>> GetManyProductsByCategoryAsync(int numberOfProducts, string[] filterCategories)
-        {
-            var products = await dbContext.Products
+            var query = dbContext.Products
                 .Include(p => p.Categories)
-                .Where(p => filterCategories == null || filterCategories.Length == 0 || p.Categories.Any(c => filterCategories.Contains(c.Title)))
+                .AsQueryable();
+
+            if (!string.IsNullOrEmpty(filter.RekoRingGuid))
+            {
+                query = query.Where(p =>
+                    p.OwnerNavigation.RekoRings.Any(r => r.PlaceOfBusinessGuid == filter.RekoRingGuid));
+            }
+
+            if (!string.IsNullOrEmpty(filter.OwnerGuid))
+                query = query.Where(p => p.OwnerGuid == filter.OwnerGuid);
+
+            if (filter.Categories is { Length: > 0 })
+                query = query.Where(p =>
+                    p.Categories.Any(c => filter.Categories.Contains(c.Title)));
+
+            if (filter.MinPriceSek.HasValue)
+                query = query.Where(p => p.PriceSek >= filter.MinPriceSek.Value);
+
+            if (filter.MaxPriceSek.HasValue)
+                query = query.Where(p => p.PriceSek <= filter.MaxPriceSek.Value);
+
+            if (filter.InStock.HasValue)
+                query = query.Where(p => p.InStock == filter.InStock.Value);
+
+            if (filter.ProductType.HasValue)
+                query = query.Where(p => p.ProductType == filter.ProductType.Value);
+
+            return await query
                 .OrderBy(p => p.Title)
-                .Take(numberOfProducts)
+                .Take(filter.NumberOfProducts)
                 .Select(p => new ProductLimitedInfoDTO
                 {
                     ProductGuid = p.ProductGuid,
@@ -111,30 +117,6 @@ namespace Backend.Repositories
                     InStock = p.InStock
                 })
                 .ToListAsync();
-
-            return products;
-        }
-        public async Task<List<ProductLimitedInfoDTO>> GetManyProductsByCategoryAndRekoRingAsync(int numberOfProducts, string[] filterCategories, string rekoRingGuid)
-        {
-            var products = await dbContext.Products
-                .Include(p => p.Categories)
-                .Where(p => (filterCategories == null || filterCategories.Length == 0 || p.Categories.Any(c => filterCategories.Contains(c.Title)))
-                         && p.OwnerNavigation.RekoRings.Any(r => r.PlaceOfBusinessGuid == rekoRingGuid))
-                .OrderBy(p => p.Title)
-                .Take(numberOfProducts)
-                .Select(p => new ProductLimitedInfoDTO
-                {
-                    ProductGuid = p.ProductGuid,
-                    Title = p.Title,
-                    OwnerGuid = p.OwnerGuid,
-                    ImagePath = p.PathToDisplayImage,
-                    PriceSek = p.PriceSek,
-                    Categories = p.Categories.ToList(),
-                    InStock = p.InStock
-                })
-                .ToListAsync();
-
-            return products;
         }
         public async Task<bool> DeleteProduct(string productGuid)
         {

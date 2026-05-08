@@ -74,17 +74,9 @@ namespace Backend.Services
         {
             return await _productRepository.GetProductInfo(productGuid);
         }
-        /* public async Task<List<ProductLimitedInfoDTO>> GetManyProductsAsync(int numberOfProducts, string rekoRingGuid)
-        { // WILL NOT BE USED MAYBE
-            return await _productRepository.GetManyProductsAsync(numberOfProducts, rekoRingGuid);
-        } */
-        public async Task<List<ProductLimitedInfoDTO>> GetManyProductsByCategory(int numberOfProducts, string[] filterCategories)
+        public async Task<List<ProductLimitedInfoDTO>> GetFilteredProductsAsync(ProductFilterDTO filter)
         {
-            return await _productRepository.GetManyProductsByCategoryAsync(numberOfProducts, filterCategories);
-        }
-        public async Task<List<ProductLimitedInfoDTO>> GetManyProductsByCategoryAndRekoRing(int numberOfProducts, string[] filterCategories, string rekoRingGuid)
-        {
-            return await _productRepository.GetManyProductsByCategoryAndRekoRingAsync(numberOfProducts, filterCategories, rekoRingGuid);
+            return await _productRepository.GetFilteredProductsAsync(filter);
         }
         public async Task<bool> DeleteProductAsync(string userGuid, string productGuid)
         {
