@@ -7,14 +7,14 @@ public static class LocationMapping
 {
     public static void ConfigureEndpoints(WebApplication app)
     {
-        app.MapGet("/find-nearby", async (
-            [FromQuery] string city,
+        app.MapGet("/find-nearby-reko", async (
+            [FromQuery] string address,
             ILocationService locationService,
             GeocodingService geocodingService) =>
         {
             try
             {
-                var coordinate = await geocodingService.GeocodeAsync(city);
+                var coordinate = await geocodingService.GeocodeAsync(address);
 
                 var result = await locationService.GetCloseRekoRingsFromCoordinateAsync(coordinate);
                 return Results.Ok(result);
@@ -25,8 +25,11 @@ public static class LocationMapping
                 return Results.NoContent();
             }
         });
-        app.MapGet("/find-nearby/coordinate", async ([FromBody] Coordinate coordinate, ILocationService locationService) =>
+        app.MapGet("/find-nearby-reko/coordinate", async ([FromQuery] Coordinate coordinate, ILocationService locationService) =>
         {
+            if (coordinate is null)
+                return Results.BadRequest("Invalid or missing coordinate. Expected format: lat,lng");
+
             try
             {
                 var result = await locationService.GetCloseRekoRingsFromCoordinateAsync(coordinate);

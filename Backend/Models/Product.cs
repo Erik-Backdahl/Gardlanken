@@ -22,7 +22,7 @@ public class Product
 
     [MaxLength(1000)]
     public string? Note { get; set; }
-
+    public required ProductType ProductType { get; set; }
     public bool InStock { get; set; } = true;
     public required int Quantity { get; set; }
 }

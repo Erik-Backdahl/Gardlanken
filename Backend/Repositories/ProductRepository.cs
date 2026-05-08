@@ -65,6 +65,7 @@ namespace Backend.Repositories
                     Id = c.Id,
                     Title = c.Title
                 }).ToList(),
+                ProductType = product.ProductType,
                 InStock = product.InStock,
                 Quantity = product.Quantity
             };

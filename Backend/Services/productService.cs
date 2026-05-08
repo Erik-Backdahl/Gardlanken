@@ -30,6 +30,7 @@ namespace Backend.Services
                 Note = dto.Note,
                 PriceSek = dto.PriceSek,
                 Categories = new List<Category>(),
+                ProductType = dto.ProductType,
                 InStock = dto.InStock,
                 Quantity = dto.Quantity
             };
@@ -57,6 +58,7 @@ namespace Backend.Services
                 Note = dto.Note,
                 PriceSek = dto.PriceSek,
                 Categories = new List<Category>(),
+                ProductType = dto.ProductType,
                 InStock = dto.InStock,
                 Quantity = dto.Quantity
             };

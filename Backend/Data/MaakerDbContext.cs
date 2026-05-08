@@ -131,12 +131,14 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(p => p.Note).HasMaxLength(1000);
             entity.Property(p => p.PriceSek).HasColumnType("decimal(18,2)");
 
+            // 👇 Add this line
+            entity.Property(p => p.ProductType).HasConversion<string>().HasMaxLength(50);
+
             entity.HasOne(p => p.OwnerNavigation)
                 .WithMany(o => o.Products)
                 .HasForeignKey(p => p.OwnerGuid)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // ✅ Replaces the old HasOne/CategoryNavigation block
             entity.HasMany(p => p.Categories)
                 .WithMany(c => c.Products);
         });

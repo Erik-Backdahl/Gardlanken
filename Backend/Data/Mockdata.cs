@@ -82,6 +82,7 @@ public class Mockdata
             var catBakery = new Category { Title = "Bakery" };
             var catHoneyJam = new Category { Title = "Honey & Jam" };
             var catEggs = new Category { Title = "Eggs" };
+            var catFish = new Category {Title = "Fish"};
 
             dbContext.Categories.AddRange(catVegetables, catFruits, catDairy, catMeat, catBakery, catHoneyJam, catEggs);
             await dbContext.SaveChangesAsync();
@@ -223,21 +224,29 @@ public class Mockdata
             // =========================
             // Products
             // =========================
-            var prod1 = new Product { OwnerGuid = p1Guid, Title = "Ekologiska morötter", PriceSek = 29.90m, Quantity = 50, InStock = true, Note = "500g påse, färsk skörd", Categories = [catVegetables] };
-            var prod2 = new Product { OwnerGuid = p1Guid, Title = "Mandelpotatis", PriceSek = 39.90m, Quantity = 80, InStock = true, Note = "1kg, delikatesspotatris", Categories = [catVegetables] };
-            var prod3 = new Product { OwnerGuid = p1Guid, Title = "Grön squash", PriceSek = 19.90m, Quantity = 30, InStock = true, Note = "Styck, ca 400g", Categories = [catVegetables] };
-            var prod4 = new Product { OwnerGuid = p1Guid, Title = "Äpplen Cox Orange", PriceSek = 49.90m, Quantity = 40, InStock = true, Note = "1kg, söta och syrliga", Categories = [catFruits] };
-            var prod5 = new Product { OwnerGuid = p1Guid, Title = "Rödbetsblandning", PriceSek = 34.90m, Quantity = 25, InStock = false, Note = "500g, tre sorter", Categories = [catVegetables] };
-            var prod6 = new Product { OwnerGuid = p2Guid, Title = "Blomsterhonung", PriceSek = 89.90m, Quantity = 20, InStock = true, Note = "250g burk, mild smak", Categories = [catHoneyJam] };
-            var prod7 = new Product { OwnerGuid = p2Guid, Title = "Ljunghonung", PriceSek = 99.90m, Quantity = 15, InStock = true, Note = "250g burk, kraftig smak", Categories = [catHoneyJam] };
-            var prod8 = new Product { OwnerGuid = p2Guid, Title = "Jordgubbssylt", PriceSek = 69.90m, Quantity = 18, InStock = true, Note = "300g burk, hemkokt recept", Categories = [catHoneyJam, catFruits] };
-            var prod9 = new Product { OwnerGuid = p2Guid, Title = "Bipollenhonung", PriceSek = 119.90m, Quantity = 10, InStock = true, Note = "200g burk, rå och opastöriserad", Categories = [catHoneyJam] };
-            var prod10 = new Product { OwnerGuid = p3Guid, Title = "Färsk mjölk", PriceSek = 22.00m, Quantity = 60, InStock = true, Note = "1 liter, opastöriserad", Categories = [catDairy] };
-            var prod11 = new Product { OwnerGuid = p3Guid, Title = "Kärnsmör", PriceSek = 59.90m, Quantity = 30, InStock = true, Note = "250g", Categories = [catDairy] };
-            var prod12 = new Product { OwnerGuid = p3Guid, Title = "Ägg från frigående höns", PriceSek = 49.90m, Quantity = 45, InStock = true, Note = "12-pack, mixed storlekar", Categories = [catEggs] };
-            var prod13 = new Product { OwnerGuid = p3Guid, Title = "Lagrad ost", PriceSek = 79.90m, Quantity = 20, InStock = true, Note = "200g, 6 månader lagrad", Categories = [catDairy] };
-
-            dbContext.Products.AddRange(prod1, prod2, prod3, prod4, prod5, prod6, prod7, prod8, prod9, prod10, prod11, prod12, prod13);
+            var prod14 = new Product { OwnerGuid = p1Guid, Title = "Gul lök", PriceSek = 24.90m, Quantity = 120, InStock = true, Note = "1kg nät", Categories = [catVegetables], ProductType = ProductType.Stocked };
+            var prod15 = new Product { OwnerGuid = p1Guid, Title = "Vitkål", PriceSek = 18.90m, Quantity = 35, InStock = true, Note = "Styck, ca 1.2kg", Categories = [catVegetables], ProductType = ProductType.WeightUnique };
+            var prod16 = new Product { OwnerGuid = p1Guid, Title = "Surdegslimpa", PriceSek = 65.00m, Quantity = 12, InStock = true, Note = "Nygräddad varje morgon", Categories = [catBakery], ProductType = ProductType.FreshCritical };
+            var prod17 = new Product { OwnerGuid = p1Guid, Title = "Kanelbullar", PriceSek = 45.00m, Quantity = 25, InStock = true, Note = "4-pack, bakade idag", Categories = [catBakery], ProductType = ProductType.FreshCritical };
+            var prod18 = new Product { OwnerGuid = p1Guid, Title = "Spetskål", PriceSek = 39.90m, Quantity = 18, InStock = true, Note = "Ca 700g", Categories = [catVegetables], ProductType = ProductType.WeightUnique };
+            var prod19 = new Product { OwnerGuid = p2Guid, Title = "Hallonsylt", PriceSek = 74.90m, Quantity = 14, InStock = true, Note = "300g burk, småskalig produktion", Categories = [catHoneyJam, catFruits], ProductType = ProductType.Stocked };
+            var prod20 = new Product { OwnerGuid = p2Guid, Title = "Skogshonung", PriceSek = 109.90m, Quantity = 8, InStock = true, Note = "250g burk, mörk och fyllig", Categories = [catHoneyJam], ProductType = ProductType.VariableSupply };
+            var prod21 = new Product { OwnerGuid = p2Guid, Title = "Björnbärsmarmelad", PriceSek = 79.90m, Quantity = 10, InStock = false, Note = "Tillfälligt slut efter liten skörd", Categories = [catHoneyJam, catFruits], ProductType = ProductType.VariableSupply };
+            var prod22 = new Product { OwnerGuid = p2Guid, Title = "Äppelmust", PriceSek = 59.90m, Quantity = 40, InStock = true, Note = "75cl glasflaska", Categories = [catFruits], ProductType = ProductType.Stocked };
+            var prod23 = new Product { OwnerGuid = p3Guid, Title = "Getost", PriceSek = 89.90m, Quantity = 16, InStock = true, Note = "180g, krämig och syrlig", Categories = [catDairy], ProductType = ProductType.ClimateSensitive };
+            var prod24 = new Product { OwnerGuid = p3Guid, Title = "Yoghurt naturell", PriceSek = 32.90m, Quantity = 28, InStock = true, Note = "1 liter", Categories = [catDairy], ProductType = ProductType.ClimateSensitive };
+            var prod25 = new Product { OwnerGuid = p3Guid, Title = "Vispgrädde", PriceSek = 27.90m, Quantity = 22, InStock = true, Note = "5dl", Categories = [catDairy], ProductType = ProductType.ClimateSensitive };
+            var prod26 = new Product { OwnerGuid = p3Guid, Title = "Vaktelägg", PriceSek = 39.90m, Quantity = 15, InStock = true, Note = "12-pack", Categories = [catEggs], ProductType = ProductType.Stocked };
+            var prod27 = new Product { OwnerGuid = p1Guid, Title = "Regnbågslax", PriceSek = 189.90m, Quantity = 6, InStock = true, Note = "Färsk filé, ca 500g", Categories = [catFish], ProductType = ProductType.VariableSupply };
+            var prod28 = new Product { OwnerGuid = p3Guid, Title = "Röding", PriceSek = 229.90m, Quantity = 4, InStock = true, Note = "Hel fisk, dagens fångst", Categories = [catFish], ProductType = ProductType.VariableSupply };
+            var prod29 = new Product { OwnerGuid = p1Guid, Title = "Rökta räkor", PriceSek = 149.90m, Quantity = 9, InStock = true, Note = "250g", Categories = [catFish], ProductType = ProductType.FreshCritical };
+            var prod30 = new Product { OwnerGuid = p3Guid, Title = "Frilandskyckling", PriceSek = 169.90m, Quantity = 7, InStock = true, Note = "Hel kyckling ca 1.5kg", Categories = [catMeat], ProductType = ProductType.ClimateSensitive };
+            var prod31 = new Product { OwnerGuid = p1Guid, Title = "Lammkotletter", PriceSek = 249.90m, Quantity = 11, InStock = true, Note = "500g paket", Categories = [catMeat], ProductType = ProductType.ClimateSensitive };
+            var prod32 = new Product { OwnerGuid = p2Guid, Title = "Hängmörad entrecôte", PriceSek = 399.90m, Quantity = 5, InStock = true, Note = "Ca 350g per bit", Categories = [catMeat], ProductType = ProductType.WeightUnique };
+            var prod33 = new Product { OwnerGuid = p1Guid, Title = "Jordgubbar", PriceSek = 69.90m, Quantity = 20, InStock = true, Note = "500g ask, svenskodlade", Categories = [catFruits], ProductType = ProductType.FreshCritical };
+            var prod34 = new Product { OwnerGuid = p1Guid, Title = "Blåbär", PriceSek = 89.90m, Quantity = 14, InStock = true, Note = "250g ask, handplockade", Categories = [catFruits], ProductType = ProductType.VariableSupply };
+            var prod35 = new Product { OwnerGuid = p1Guid, Title = "Pumpa Hokkaido", PriceSek = 44.90m, Quantity = 13, InStock = true, Note = "Styck, varierande vikt", Categories = [catVegetables], ProductType = ProductType.WeightUnique };
+            dbContext.Products.AddRange(prod14, prod15, prod16, prod17, prod18, prod19, prod20, prod21, prod22, prod23, prod24, prod25, prod26, prod27, prod28, prod29, prod30, prod31, prod32, prod33, prod34, prod35);
             await dbContext.SaveChangesAsync();
 
             // =========================
@@ -339,14 +348,14 @@ public class Mockdata
             // OngoingOrders
             // =========================
             dbContext.OngoingOrders.AddRange(
-                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u1Guid, ProducerGuid = p1Guid, ProductGuid = prod1.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(7) },
-                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u1Guid, ProducerGuid = p2Guid, ProductGuid = prod6.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(7) },
-                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u2Guid, ProducerGuid = p3Guid, ProductGuid = prod10.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(5) },
-                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u2Guid, ProducerGuid = p3Guid, ProductGuid = prod12.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(5) },
-                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u3Guid, ProducerGuid = p1Guid, ProductGuid = prod2.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(7) },
-                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u3Guid, ProducerGuid = p2Guid, ProductGuid = prod8.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(7) },
-                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u4Guid, ProducerGuid = p3Guid, ProductGuid = prod11.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(14) },
-                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u4Guid, ProducerGuid = p2Guid, ProductGuid = prod7.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(14) }
+                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u1Guid, ProducerGuid = p1Guid, ProductGuid = prod19.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(7) },
+                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u1Guid, ProducerGuid = p2Guid, ProductGuid = prod35.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(7) },
+                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u2Guid, ProducerGuid = p3Guid, ProductGuid = prod29.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(5) },
+                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u2Guid, ProducerGuid = p3Guid, ProductGuid = prod20.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(5) },
+                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u3Guid, ProducerGuid = p1Guid, ProductGuid = prod22.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(7) },
+                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u3Guid, ProducerGuid = p2Guid, ProductGuid = prod23.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(7) },
+                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u4Guid, ProducerGuid = p3Guid, ProductGuid = prod25.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(14) },
+                new OngoingOrder { OngoingOrderGuid = Guid.NewGuid().ToString(), UserGuid = u4Guid, ProducerGuid = p2Guid, ProductGuid = prod28.ProductGuid, CollectionDate = DateTime.UtcNow.AddDays(14) }
             );
             await dbContext.SaveChangesAsync();
 
@@ -357,14 +366,14 @@ public class Mockdata
             string CheckoutOf(string userGuid) => checkouts.First(c => c.UserGuid == userGuid).CheckoutGuid;
 
             dbContext.CheckoutItems.AddRange(
-                new CheckoutItem { CheckoutGuid = CheckoutOf(u1Guid), ProductGuid = prod3.ProductGuid, Quantity = 2 },
-                new CheckoutItem { CheckoutGuid = CheckoutOf(u1Guid), ProductGuid = prod8.ProductGuid, Quantity = 1 },
-                new CheckoutItem { CheckoutGuid = CheckoutOf(u2Guid), ProductGuid = prod11.ProductGuid, Quantity = 1 },
-                new CheckoutItem { CheckoutGuid = CheckoutOf(u2Guid), ProductGuid = prod4.ProductGuid, Quantity = 2 },
-                new CheckoutItem { CheckoutGuid = CheckoutOf(u3Guid), ProductGuid = prod6.ProductGuid, Quantity = 1 },
-                new CheckoutItem { CheckoutGuid = CheckoutOf(u3Guid), ProductGuid = prod9.ProductGuid, Quantity = 1 },
-                new CheckoutItem { CheckoutGuid = CheckoutOf(u4Guid), ProductGuid = prod12.ProductGuid, Quantity = 3 },
-                new CheckoutItem { CheckoutGuid = CheckoutOf(u4Guid), ProductGuid = prod13.ProductGuid, Quantity = 1 }
+                new CheckoutItem { CheckoutGuid = CheckoutOf(u1Guid), ProductGuid = prod19.ProductGuid, Quantity = 2 },
+                new CheckoutItem { CheckoutGuid = CheckoutOf(u1Guid), ProductGuid = prod22.ProductGuid, Quantity = 1 },
+                new CheckoutItem { CheckoutGuid = CheckoutOf(u2Guid), ProductGuid = prod23.ProductGuid, Quantity = 1 },
+                new CheckoutItem { CheckoutGuid = CheckoutOf(u2Guid), ProductGuid = prod28.ProductGuid, Quantity = 2 },
+                new CheckoutItem { CheckoutGuid = CheckoutOf(u3Guid), ProductGuid = prod34.ProductGuid, Quantity = 1 },
+                new CheckoutItem { CheckoutGuid = CheckoutOf(u3Guid), ProductGuid = prod19.ProductGuid, Quantity = 1 },
+                new CheckoutItem { CheckoutGuid = CheckoutOf(u4Guid), ProductGuid = prod25.ProductGuid, Quantity = 3 },
+                new CheckoutItem { CheckoutGuid = CheckoutOf(u4Guid), ProductGuid = prod27.ProductGuid, Quantity = 1 }
             );
             await dbContext.SaveChangesAsync();
 
