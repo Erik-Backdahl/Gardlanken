@@ -29,10 +29,12 @@ namespace Backend.Repositories
 
             Product.Title = updatedProduct.Title;
             Product.PathToDisplayImage = updatedProduct.PathToDisplayImage;
-            Product.Note = updatedProduct.Note;
             Product.PriceSek = updatedProduct.PriceSek;
             Product.Categories = updatedProduct.Categories;
+            Product.Note = updatedProduct.Note;
+            Product.ProductType = updatedProduct.ProductType;
             Product.InStock = updatedProduct.InStock;
+            Product.Quantity = updatedProduct.Quantity;
 
             await dbContext.SaveChangesAsync();
         }

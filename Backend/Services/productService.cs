@@ -35,13 +35,11 @@ namespace Backend.Services
                 Quantity = dto.Quantity
             };
 
-            foreach (var categoryId in dto.CategoryIds)
+            foreach (var categoryDto in dto.Categories)
             {
-                var category = await _productRepository.GetCategoryByIdAsync(categoryId);
+                var category = await _productRepository.GetCategoryByIdAsync(categoryDto.Id);
                 if (category != null)
-                {
                     product.Categories.Add(category);
-                }
             }
 
             await _productRepository.AddNewProduct(product);
@@ -57,19 +55,17 @@ namespace Backend.Services
                 PathToDisplayImage = dto.ImagePath,
                 Note = dto.Note,
                 PriceSek = dto.PriceSek,
-                Categories = new List<Category>(),
+                Categories = new List<Category>(),   // ← fixed: was incorrectly casting List<int>
                 ProductType = dto.ProductType,
                 InStock = dto.InStock,
                 Quantity = dto.Quantity
             };
 
-            foreach (var categoryId in dto.CategoryIds)
+            foreach (var categoryDto in dto.Categories)
             {
-                var category = await _productRepository.GetCategoryByIdAsync(categoryId);
+                var category = await _productRepository.GetCategoryByIdAsync(categoryDto.Id);
                 if (category != null)
-                {
                     updatedProduct.Categories.Add(category);
-                }
             }
 
             await _productRepository.EditProduct(productGuid, updatedProduct);
