@@ -8,8 +8,10 @@ import { EMAIL_REGEX, PWD_REGEX } from "@/common/types/regex";
 import Flexbox from "@/common/components/Flexbox/Flexbox";
 import Title from "@/common/components/Headings/Title";
 import Button from "@/common/components/Button/Button";
+import { useToken } from "../hooks/useToken";
 
 export default function FormRegister() {
+  const navigate = useNavigate();
   const errRef = useRef();
 
   const [email, setEmail] = useState("");
@@ -45,6 +47,8 @@ export default function FormRegister() {
     setErrMsg("");
   }, [pwd, match]);
 
+  const { addToken } = useToken();
+
   async function handleSubmit(event) {
     event.preventDefault();
     let result = await registerNewUser(email, pwd);
@@ -52,15 +56,16 @@ export default function FormRegister() {
       // Set error message.
       return;
     }
-    console.log("Successfully registered.")
+    // The code below should be inside its own file: useToken.jsx
+    addToken();
+    //
+    console.log("Successfully registered.");
     setSuccess(true);
   }
 
   return (
     <>
-      {success
-        ? (console.log("Succesfully logged in"), (<Navigate to="/user/:userid" />))
-        : console.log("Not logged in")}
+      {success ? <Navigate to="/user/" /> : undefined}
       <p ref={errRef} className={ErrMsg ? "visible" : "hidden"}>
         {ErrMsg}
       </p>
@@ -124,11 +129,17 @@ export default function FormRegister() {
               required
             />
           </div>
-          <div>
-            <Button $filled disabled={!validEmail || !validPwd || !validMatch ? true : false}>
+          <Flexbox $direction={"row"} $justify={"center"} $gap={"s"}>
+            <Button onClick={() => navigate("/auth")} type={"button"}>
+              Avbryt
+            </Button>
+            <Button
+              $variant={"primary"}
+              disabled={!validEmail || !validPwd || !validMatch ? true : false}
+            >
               Skapa konto
             </Button>
-          </div>
+          </Flexbox>
         </Flexbox>
       </form>
     </>

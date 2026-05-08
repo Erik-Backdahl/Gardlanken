@@ -21,6 +21,8 @@ const Wrap = styled.div`
     (props.$padding === "l" && "24px") ||
     (props.$padding === "xl" && "32px") ||
     (props.$padding === "2xl" && "64px")};
+
+  border-radius: ${(props) => (props.$corner ? "var(--border-radius-menu)" : "0")};
 `;
 
 /**
@@ -46,25 +48,15 @@ const Wrap = styled.div`
  * @param {*} id Set this component's HTML id.
  * @param {*} children Child components between the {@linkcode Wrapper} tags.
  */
-export default function Wrapper({
-  $background,
-  $margin,
-  $padding,
-  $stretch,
-  as,
-  className,
-  id,
-  children,
-}) {
+export default function Wrapper({ children, ...props }) {
   return (
     <Wrap
-      $background={$background}
-      $margin={$margin}
-      $padding={$padding}
-      $stretch={$stretch}
-      as={as}
-      className={className}
-      id={id}
+      $background={props.$background}
+      $margin={props.$margin}
+      $padding={props.$padding}
+      $stretch={props.$stretch}
+      $corner={props.$corner}
+      {...props}
     >
       {children}
     </Wrap>

@@ -2,7 +2,6 @@ import { default as NotFound } from "./PageNotFound";
 import { default as Home } from "./PageHome";
 import { default as AboutUs } from "./PageAboutUs";
 import { default as Producer } from "./PageProducer";
-import { default as Product } from "./PageProduct";
 import { default as Reko } from "./PageReko";
 import { default as Search } from "./PageSearch";
 import { default as Test } from "./PageTest";
@@ -13,7 +12,6 @@ const Page = {
   Home,
   AboutUs,
   Producer,
-  Product,
   Reko,
   Search,
   Test,

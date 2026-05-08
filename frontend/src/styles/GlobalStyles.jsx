@@ -21,6 +21,9 @@ const GlobalStyle = createGlobalStyle`
     box-sizing: border-box;
     color: var(--color-text);
   }
+  body {
+    padding-top: var(--header-height);
+  }
 
   /* The following CSS selectors affects <NavLink/> components */
   a.active {
