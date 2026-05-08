@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Azure.Core;
 using Azure.Messaging;
 using Backend.EndpointMappings;
@@ -124,6 +126,9 @@ namespace Maaker
                 // User settings
                 options.User.RequireUniqueEmail = true;
             });
+
+            builder.Services.ConfigureHttpJsonOptions(o =>
+                o.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower)));
 
 
             // Register services

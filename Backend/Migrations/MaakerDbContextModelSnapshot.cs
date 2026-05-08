@@ -540,6 +540,11 @@ namespace Backend.Migrations
                     b.Property<decimal>("PriceSek")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("ProductType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
