@@ -33,7 +33,6 @@ export const CardRow = styled.div`
 `;
 
 const CardContainer = styled.div`
-  width: 220px;
   background: white;
   border-radius: 16px;
   overflow: hidden;
