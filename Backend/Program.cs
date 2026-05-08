@@ -66,7 +66,7 @@ namespace Maaker
 
             builder.Services.AddDbContext<MaakerDbContext>(options =>
             {
-                options.UseSqlServer(connectionString);
+                options.UseSqlServer(connectionString, x => x.UseNetTopologySuite());
             });
 
 
@@ -95,8 +95,8 @@ namespace Maaker
             })
             .AddGoogle(googleOptions =>
             {
-                googleOptions.ClientId = builder.Configuration["Authentication:Google:ClientId"];
-                googleOptions.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+                googleOptions.ClientId = builder.Configuration["Authentication:Google:ClientId"]!;
+                googleOptions.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]!;
                 googleOptions.SaveTokens = true;
                 googleOptions.SignInScheme = IdentityConstants.ExternalScheme;
             });
@@ -134,6 +134,7 @@ namespace Maaker
             builder.Services.AddScoped<IPictureRepostitory, PictureRepository>();
             builder.Services.AddScoped<IProductRepository, ProductRepository>();
             builder.Services.AddScoped<IRekoRingRepository, RekoRingRepository>();
+            builder.Services.AddScoped<ILocationRepository, LocationRepository>();
 
             // Services
             builder.Services.AddScoped<ICheckoutService, CheckoutService>();
@@ -143,6 +144,11 @@ namespace Maaker
             builder.Services.AddScoped<IProfileService, ProfileService>();
             builder.Services.AddScoped<ITestservices, TestService>();
             builder.Services.AddScoped<Mockdata>();
+            builder.Services.AddScoped<ILocationService, LocationService>();
+
+            //dumbshit:
+            builder.Services.AddHttpClient<GeocodingService>();
+            builder.Services.AddScoped<GeocodingService>();
 
             var app = builder.Build();
 
@@ -216,6 +222,7 @@ namespace Maaker
             ProductMapping.ConfigureEndpoints(app);
             ProfileMapping.ConfigureEndpoints(app);
             TestMappings.ConfigureEndpoints(app);
+            LocationMapping.ConfigureEndpoints(app);
 
             // Run ONCE at the end
             app.Run();

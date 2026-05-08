@@ -7,11 +7,11 @@ namespace Backend.DTOs
     {
         public required string ProductGuid { get; set; }
         public string Title { get; set; } = null!;
-        public string OwnerGuid { get; set; } = null!;
+        public required OwnerInfoDTO OwnerInfo { get; set; }
         public string? ImagePath { get; set; }
         public string? Note { get; set; } = null!;
         public decimal PriceSek { get; set; }
-        public List<Category> Categories { get; set; } = [];
+        public List<CategoryDTO> Categories { get; set; } = [];
         public bool InStock { get; set; } = true;
         public int Quantity { get; set; }
     }

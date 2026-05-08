@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using NetTopologySuite.Geometries;
 
 #nullable disable
 
@@ -283,6 +284,9 @@ namespace Backend.Migrations
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
 
+                    b.Property<Point>("Location")
+                        .HasColumnType("geography");
+
                     b.Property<string>("PlaceOfBusinessGuid")
                         .IsRequired()
                         .HasMaxLength(36)
@@ -474,12 +478,20 @@ namespace Backend.Migrations
                         .HasColumnType("nvarchar(36)");
 
                     b.Property<string>("Address")
+                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<Point>("Coordinates")
+                        .HasColumnType("geography");
 
                     b.Property<string>("MapElementGuid")
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("PlaceOfBusinessGuid");
 
@@ -599,6 +611,7 @@ namespace Backend.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("PathToBackgroundPicture")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.ToTable("RekoRings", (string)null);
@@ -750,28 +763,6 @@ namespace Backend.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsOne("Coordinate", "Location", b1 =>
-                        {
-                            b1.Property<string>("MapElementGuid")
-                                .HasColumnType("nvarchar(36)");
-
-                            b1.Property<double>("Latitude")
-                                .HasColumnType("float");
-
-                            b1.Property<double>("Longitude")
-                                .HasColumnType("float");
-
-                            b1.HasKey("MapElementGuid");
-
-                            b1.ToTable("MapElements");
-
-                            b1.WithOwner()
-                                .HasForeignKey("MapElementGuid");
-                        });
-
-                    b.Navigation("Location")
-                        .IsRequired();
-
                     b.Navigation("PlaceOfBusinessNavigation");
                 });
 
@@ -851,30 +842,6 @@ namespace Backend.Migrations
                     b.Navigation("ProducerNavigation");
 
                     b.Navigation("ProductNavigation");
-                });
-
-            modelBuilder.Entity("PlaceOfBusiness", b =>
-                {
-                    b.OwnsOne("Coordinate", "Coordinates", b1 =>
-                        {
-                            b1.Property<string>("PlaceOfBusinessGuid")
-                                .HasColumnType("nvarchar(36)");
-
-                            b1.Property<double>("Latitude")
-                                .HasColumnType("float");
-
-                            b1.Property<double>("Longitude")
-                                .HasColumnType("float");
-
-                            b1.HasKey("PlaceOfBusinessGuid");
-
-                            b1.ToTable("PlaceOfBusinesses");
-
-                            b1.WithOwner()
-                                .HasForeignKey("PlaceOfBusinessGuid");
-                        });
-
-                    b.Navigation("Coordinates");
                 });
 
             modelBuilder.Entity("ProducerRekoRing", b =>

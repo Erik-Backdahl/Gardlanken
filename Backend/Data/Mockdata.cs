@@ -1,7 +1,7 @@
 using Backend.Models;
 using Maaker.Data;
 using Microsoft.EntityFrameworkCore;
-
+using NetTopologySuite.Geometries;
 public class Mockdata
 {
     public MaakerDbContext dbContext;
@@ -247,20 +247,24 @@ public class Mockdata
             {
                 PlaceOfBusinessGuid = Guid.NewGuid().ToString(),
                 NextPickup = DateTime.UtcNow.AddDays(7),
+                Name = "RekoRing vid Stortorget!",
                 Address = "Stortorget 1, Stockholm",
-                Coordinates = new Coordinate { Latitude = 59.3293, Longitude = 18.0686 },
+                Coordinates = new Point(18.0686, 59.3293) { SRID = 4326 },  // Point(lng, lat)
                 Producers = [producer1, producer2, producer3],
                 Admins = [user1, user2],
+                PathToBackgroundPicture = "" //TODO FIX THIS SHIT
             };
 
             var reko2 = new RekoRing
             {
                 PlaceOfBusinessGuid = Guid.NewGuid().ToString(),
                 NextPickup = DateTime.UtcNow.AddDays(5),
+                Name = "Avenyn RekoRing",
                 Address = "Avenyn 22, Göteborg",
-                Coordinates = new Coordinate { Latitude = 57.7089, Longitude = 11.9746 },
+                Coordinates = new Point(11.9746, 57.7089) { SRID = 4326 },
                 Producers = [producer1, producer3],
                 Admins = [user3],
+                PathToBackgroundPicture = "" //
             };
 
             var reko3 = new RekoRing
@@ -268,9 +272,11 @@ public class Mockdata
                 PlaceOfBusinessGuid = Guid.NewGuid().ToString(),
                 NextPickup = DateTime.UtcNow.AddDays(14),
                 Address = "Lilla Torg 5, Malmö",
-                Coordinates = new Coordinate { Latitude = 55.6050, Longitude = 13.0038 },
+                Name = "Lilla RekoRing malmö!",
+                Coordinates = new Point(13.0038, 55.6050) { SRID = 4326 },
                 Producers = [producer2],
                 Admins = [user4],
+                PathToBackgroundPicture = "" //
             };
 
             dbContext.RekoRings.AddRange(reko1, reko2, reko3);
@@ -280,9 +286,9 @@ public class Mockdata
             // MapElements
             // =========================
             dbContext.MapElements.AddRange(
-                new MapElement { MapElementGuid = Guid.NewGuid().ToString(), PlaceOfBusinessGuid = reko1.PlaceOfBusinessGuid, Location = new Coordinate { Latitude = 59.3293, Longitude = 18.0686 } },
-                new MapElement { MapElementGuid = Guid.NewGuid().ToString(), PlaceOfBusinessGuid = reko2.PlaceOfBusinessGuid, Location = new Coordinate { Latitude = 57.7089, Longitude = 11.9746 } },
-                new MapElement { MapElementGuid = Guid.NewGuid().ToString(), PlaceOfBusinessGuid = reko3.PlaceOfBusinessGuid, Location = new Coordinate { Latitude = 55.6050, Longitude = 13.0038 } }
+                new MapElement { MapElementGuid = Guid.NewGuid().ToString(), PlaceOfBusinessGuid = reko1.PlaceOfBusinessGuid, Location = new Point(18.0686, 59.3293) { SRID = 4326 } },
+                new MapElement { MapElementGuid = Guid.NewGuid().ToString(), PlaceOfBusinessGuid = reko2.PlaceOfBusinessGuid, Location = new Point(11.9746, 57.7089) { SRID = 4326 } },
+                new MapElement { MapElementGuid = Guid.NewGuid().ToString(), PlaceOfBusinessGuid = reko3.PlaceOfBusinessGuid, Location = new Point(13.0038, 55.6050) { SRID = 4326 } }
             );
             await dbContext.SaveChangesAsync();
 

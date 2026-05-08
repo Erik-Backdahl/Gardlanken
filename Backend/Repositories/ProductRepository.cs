@@ -51,11 +51,20 @@ namespace Backend.Repositories
             {
                 ProductGuid = product.ProductGuid,
                 Title = product.Title,
-                OwnerGuid = product.OwnerGuid,
+                OwnerInfo = new OwnerInfoDTO
+                {
+                    OwnerGuid = product.OwnerNavigation.UserGuid,
+                    OwnerName = product.OwnerNavigation.DisplayName,
+                    PathToProfilePicture = product.OwnerNavigation.PathToProfilePicture
+                },
                 ImagePath = product.PathToDisplayImage,
                 Note = product.Note,
                 PriceSek = product.PriceSek,
-                Categories = product.Categories.ToList(),
+                Categories = product.Categories.Select(c => new CategoryDTO
+                {
+                    Id = c.Id,
+                    Title = c.Title
+                }).ToList(),
                 InStock = product.InStock,
                 Quantity = product.Quantity
             };
@@ -85,7 +94,7 @@ namespace Backend.Repositories
         {
             var products = await dbContext.Products
                 .Include(p => p.Categories)
-                .Where(p => p.Categories.Any(c => filterCategories.Contains(c.Title)))
+                .Where(p => filterCategories == null || filterCategories.Length == 0 || p.Categories.Any(c => filterCategories.Contains(c.Title)))
                 .OrderBy(p => p.Title)
                 .Take(numberOfProducts)
                 .Select(p => new ProductLimitedInfoDTO
@@ -106,7 +115,8 @@ namespace Backend.Repositories
         {
             var products = await dbContext.Products
                 .Include(p => p.Categories)
-                .Where(p => p.Categories.Any(c => filterCategories.Contains(c.Title)) && p.OwnerNavigation.RekoRings.Any(r => r.PlaceOfBusinessGuid == rekoRingGuid))
+                .Where(p => (filterCategories == null || filterCategories.Length == 0 || p.Categories.Any(c => filterCategories.Contains(c.Title)))
+                         && p.OwnerNavigation.RekoRings.Any(r => r.PlaceOfBusinessGuid == rekoRingGuid))
                 .OrderBy(p => p.Title)
                 .Take(numberOfProducts)
                 .Select(p => new ProductLimitedInfoDTO
