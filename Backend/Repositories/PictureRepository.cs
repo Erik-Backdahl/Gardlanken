@@ -68,7 +68,7 @@ namespace Backend.Repositories
             var rekoRing = await dbContext.RekoRings
                 .SingleAsync(r => r.PlaceOfBusinessGuid == rekoRingGuid);
 
-            rekoRing.PathToBackgroundPicture = null;
+            rekoRing.PathToBackgroundPicture = "";
 
             await dbContext.SaveChangesAsync();
         }

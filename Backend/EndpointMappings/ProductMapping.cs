@@ -1,5 +1,6 @@
 using Backend.DTOs;
 using Backend.Services.IServices;
+using Microsoft.AspNetCore.Mvc;
 
 public class ProductMapping
 {
@@ -35,7 +36,10 @@ public class ProductMapping
             return Results.Ok(products);
         });
 
-        app.MapGet("/products/by-category-and-reko-ring", async (int numberOfProducts, string[] filterCategories, string rekoRingGuid, IProductService productService) =>
+        app.MapGet("/products/by-category-and-reko-ring/{rekoRingGuid}", async (
+            [FromQuery] int numberOfProducts,
+            [FromQuery] string[] filterCategories,
+            [FromRoute] string rekoRingGuid, IProductService productService) =>
         {
             var products = await productService.GetManyProductsByCategoryAndRekoRing(numberOfProducts, filterCategories, rekoRingGuid);
             return Results.Ok(products);

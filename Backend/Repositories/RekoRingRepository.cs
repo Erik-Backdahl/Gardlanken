@@ -1,6 +1,7 @@
 using Backend.Repositories.IRepositories;
 using Maaker.Data;
 using Microsoft.EntityFrameworkCore;
+using NetTopologySuite.Geometries;
 
 namespace Backend.Repositories
 {

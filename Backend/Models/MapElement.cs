@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using NetTopologySuite.Geometries;
 
 public class MapElement
 {
@@ -8,5 +9,5 @@ public class MapElement
     [MaxLength(36)]
     public required string PlaceOfBusinessGuid { get; set; }
     public PlaceOfBusiness PlaceOfBusinessNavigation { get; set; } = null!;
-    public Coordinate Location { get; set; } = new();
+    public Point? Location { get; set; }
 }

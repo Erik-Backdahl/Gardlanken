@@ -43,12 +43,6 @@ public partial class MaakerDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<DomainUser>()
             .OwnsOne(u => u.OptionalUserParameters);
 
-        modelBuilder.Entity<MapElement>()
-            .OwnsOne(m => m.Location);
-
-        modelBuilder.Entity<PlaceOfBusiness>()
-            .OwnsOne(p => p.Coordinates);
-
         // =========================
         // ApplicationUser
         // =========================

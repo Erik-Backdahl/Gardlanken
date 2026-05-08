@@ -101,10 +101,10 @@ public class AuthenticationMapping
                     return Results.BadRequest(createResult.Errors);
             }
 
-            await userManager.AddLoginAsync(user, new UserLoginInfo("Google", googleId, "Google"));
+            await userManager.AddLoginAsync(user!, new UserLoginInfo("Google", googleId, "Google"));
 
             // ✅ Check if domain user exists separately, not just isNewUser
-            var domainUserExists = await NewUserService.DomainUserExistsAsync(user.Id);
+            var domainUserExists = await NewUserService.DomainUserExistsAsync(user!.Id);
 
             if (!domainUserExists)
             {
