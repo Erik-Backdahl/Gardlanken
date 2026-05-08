@@ -13,5 +13,6 @@ namespace Backend.Repositories.IRepositories
         public Task<List<ProductLimitedInfoDTO>> GetManyProductsByCategoryAndRekoRingAsync(int numberOfProducts, string[] filterCategories, string rekoRingGuid);
         public Task<bool> DeleteProduct(string ProductId);
         public Task<Category?> GetCategoryByIdAsync(int categoryId);
+        public Task<List<CategoryDTO>> GetAllCategoriesAsync();
     }
 }

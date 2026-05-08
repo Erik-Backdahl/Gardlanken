@@ -50,5 +50,10 @@ public class ProductMapping
             var result = await productService.DeleteProductAsync(userGuid, productGuid);
             return result ? Results.NoContent() : Results.NotFound();
         });
+        app.MapGet("/products/categories", async (IProductService productService) =>
+        {
+            var result = await productService.GetAllCategoriesAsync();
+            return Results.Ok(result);
+        });
     }
 }

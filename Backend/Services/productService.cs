@@ -90,5 +90,9 @@ namespace Backend.Services
         {
             return await _productRepository.DeleteProduct(productGuid);
         }
+        public async Task<List<CategoryDTO>> GetAllCategoriesAsync()
+        {
+            return await _productRepository.GetAllCategoriesAsync();
+        }
     }
 }

@@ -154,6 +154,15 @@ namespace Backend.Repositories
         {
             return await dbContext.Categories.FirstOrDefaultAsync(c => c.Id == categoryId);
         }
+
+        public async Task<List<CategoryDTO>> GetAllCategoriesAsync()
+        {
+            return await dbContext.Categories.Select(c => new CategoryDTO
+            {
+                Id = c.Id,
+                Title = c.Title
+            }).ToListAsync();
+        }
     }
 }
 
