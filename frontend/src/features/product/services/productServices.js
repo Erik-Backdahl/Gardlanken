@@ -17,9 +17,20 @@ import { BASE_URL, PATH_FILTER, PATH_PRODUCTS } from "@/common/types/endpointUrl
 // };
 
 /**
- * Gets an array of products by search parameter.
- * @param {Object | null} Each searchParam except {@linkcode numberOfProducts} can be nullable.
- * @returns {Promise<Array<Object>> | null} An array of product info as JS objects, otherwise returns `null` on error.
+ * Gets an array of products based on a search criteria.
+ * @param {Object} searchParam A JS object that defines the search criteria. Contains 7 search parameters and 1 parameter for determining the number of `Objects` returned in the array.
+ * @param {String | null} searchParam.rekoRingId The id of  REKO-ring. Set to `null` to exclude from search criteria.
+ * @param {String | null} searchParam.ownerId The id of a producer. Set to `null` to exclude from search criteria.
+ * @param {Array<String> | null} searchParam.categories An array of categories. Set to `null` to exclude from search criteria.
+ * @param {Number | null} searchParam.minPriceSek The returned products minimum price. Set to `null` to exclude from search criteria.
+ * @param {Number | null} searchParam.maxPriceSek The returned products maximum price. Set to `null` to exclude from search criteria.
+ * @param {Boolean | null} searchParam.inStock If product is available or not. Set to `null` to exclude from search criteria.
+ * @param {String | null} searchParam.productType The type of product. Set to `null` to exclude from search criteria.
+ * @param {Number | null} searchParam.numberOfProducts The number of products in the returning array. If `null`, defaults to `20`.
+ * @returns {Promise<Array<Object>> | null} An array of products as JS objects, otherwise returns `null` on error.
+ * @example // Example on how to get productGuid of the 4th object in the returned array.
+ * let data = getProductsByFilter(searchParam);
+ * console.log(data[3].productGuid); // OUTPUT: e6e39654-0616-4ddc-871d-11eefe46b0a1
  */
 export async function getProductsByFilter(searchParam) {
   let results = await fetch(`${BASE_URL}${PATH_PRODUCTS}${PATH_FILTER}`, {
@@ -49,7 +60,7 @@ export async function getProductsByFilter(searchParam) {
       console.error(error.message);
       return null;
     });
-  // console.debug(results.length, " ", results);
+  console.debug(results.length, " ", results);
   return results;
 }
 

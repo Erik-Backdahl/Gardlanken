@@ -27,10 +27,10 @@ const Btn = styled.button`
     (props.$variant === "primary" && "var(--color-primary)")};
 
   /* box-shadow:inset sets the actual border. */
-  box-shadow:inset ${(props) =>
-    (props.$variant === undefined && "0 0 0 2px var(--color-primary)") ||
+  box-shadow: ${(props) =>
+    (props.$variant === undefined && "inset 0 0 0 2px var(--color-primary)") ||
     (props.$variant === "transparent" && "none") ||
-    (props.$variant === "primary" && "0 0 0 2px var(--color-primary)")};
+    (props.$variant === "primary" && "inset 0 0 0 2px var(--color-primary)")};
 
   border-radius: ${(props) => (props.$corner ? "0" : "var(--border-radius-button)")};
 

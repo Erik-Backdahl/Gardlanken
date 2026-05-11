@@ -1,48 +1,60 @@
 import styled from "styled-components";
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   AlertCircle,
+  Apple,
   ArrowLeft,
   BadgeCheck,
+  CirclePile,
+  CircleQuestionMark,
   Heart,
+  Package,
   Share2,
   ThermometerSnowflake,
   Tractor,
   Truck,
+  Weight,
   X,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import { getProductById } from "../services/productServices";
 import Button from "@/common/components/Button/Button";
 import CircleBtn from "@/common/components/Button/CircleButton";
 import { Wrapper } from "@/common/components/Wrapper";
 import Flex from "@/common/components/Flexbox/Flex";
 
+const ProductDisplay = styled.div`
+  font-family: var(--font-text);
+`;
 const TopGrid = styled.div`
   display: grid;
   grid-template-columns: 1fr 3fr 1fr;
   align-items: center;
   height: 64px;
 `;
-const Display = styled.div`
+const ImageWrapper = styled.div`
   text-align: center;
   background-color: var(--text-color-alt);
+  ${(props) => (props.$url ? `background-image: var(${props.$url});` : "")};
   margin-block: var(--space-md);
   max-width: 100%;
-  height: 600px;
+  height: 300px;
   width: 100%;
   border-radius: var(--border-radius-menu);
   box-shadow: var(--shadow-lg);
 `;
 const Center = styled.p`
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-bold);
+  font: var(--font-weight-bold) var(--font-size-xl) var(--font-title);
   text-align: center;
 `;
+const Title = styled.h1`
+  font: var(--font-weight-bold) var(--font-size-2xl) var(--font-title);
+`;
 const Price = styled.p`
+  font: var(--font-weight-bold) var(--font-size-xl) var(--font-title);
   font-size: 24px;
   min-width: max-content;
 `;
-const Callout = styled.section`
+const CalloutSection = styled.section`
   display: grid;
   grid-template-columns: 24px 1fr;
   gap: var(--gap-s);
@@ -52,6 +64,7 @@ const Callout = styled.section`
 
   color: var(--color-orange);
   background-color: beige;
+  font: var(--font-weight-regular) var(--font-size-m) var(--font-text);
   border: 2px solid var(--color-orange);
   border-radius: var(--border-radius-menu);
   & p {
@@ -60,43 +73,95 @@ const Callout = styled.section`
   }
 `;
 
-/**
- *
- * @param {*} param0
- */
-export async function serverLoader(productId) {
-  const product = await getProductById(productId);
-  if (product === null) return;
-
-  console.log(product);
-  return product;
+function Callout({ $productType }) {
+  switch ($productType) {
+    case "stocked":
+      return (
+        <CalloutSection>
+          <CirclePile size={20} color={"#ff8800"} />
+          <p>
+            Stocked; Sint non eius nostrum aut. Doloremque et at ex dolorem sit labore. Assumenda
+            repellendus rerum et consequatur enim consequatur est ut. Provident aperiam placeat
+            omnis omnis. Eaque praesentium consequatur sint corrupti molestias accusamus qui est.
+          </p>
+        </CalloutSection>
+      );
+    case "fresh_critical":
+      return (
+        <CalloutSection>
+          <Apple size={20} color={"#ff8800"} />
+          <p>
+            fresh_critical; Sint non eius nostrum aut. Doloremque et at ex dolorem sit labore.
+            Assumenda repellendus rerum et consequatur enim consequatur est ut. Provident aperiam
+            placeat omnis omnis. Eaque praesentium consequatur sint corrupti molestias accusamus qui
+            est.
+          </p>
+        </CalloutSection>
+      );
+    case "weight_unique":
+      return (
+        <CalloutSection>
+          <Weight size={20} color={"#ff8800"} />
+          <p>
+            weight_unique; Sint non eius nostrum aut. Doloremque et at ex dolorem sit labore.
+            Assumenda repellendus rerum et consequatur enim consequatur est ut. Provident aperiam
+            placeat omnis omnis. Eaque praesentium consequatur sint corrupti molestias accusamus qui
+            est.
+          </p>
+        </CalloutSection>
+      );
+    case "climate_sensitive":
+      return (
+        <CalloutSection>
+          <ThermometerSnowflake size={20} color={"#ff8800"} />
+          <p>
+            climate_sensitive; Sint non eius nostrum aut. Doloremque et at ex dolorem sit labore.
+            Assumenda repellendus rerum et consequatur enim consequatur est ut. Provident aperiam
+            placeat omnis omnis. Eaque praesentium consequatur sint corrupti molestias accusamus qui
+            est.
+          </p>
+        </CalloutSection>
+      );
+    case "variable_supply":
+      return (
+        <CalloutSection>
+          <Package size={20} color={"#ff8800"} />
+          <p>
+            variable_supply; Sint non eius nostrum aut. Doloremque et at ex dolorem sit labore.
+            Assumenda repellendus rerum et consequatur enim consequatur est ut. Provident aperiam
+            placeat omnis omnis. Eaque praesentium consequatur sint corrupti molestias accusamus qui
+            est.
+          </p>
+        </CalloutSection>
+      );
+    default:
+      console.error(`Error: ${$productType} is an invalid product type.`);
+      return (
+        <CalloutSection>
+          <CircleQuestionMark size={20} />
+          <p>NaN</p>
+        </CalloutSection>
+      );
+  }
 }
 
-export default function Product({ loaderData }) {
+export default function Product({ $data, ...props }) {
   const navigate = useNavigate();
 
-  let {
-    productGuid,
-    title,
-    ownerInfo,
-    imagePath,
-    note,
-    priceSek,
-    productType,
-    categories,
-    inStock,
-    quantity,
-  } = loaderData;
+  // This creates an array of categories
+  let arrayCategories = Array.from($data.categories?.map((category) => category).values()).map(
+    (category) => category.title,
+  );
 
   return (
-    <>
+    <ProductDisplay>
       <TopGrid>
         <div>
-          <CircleBtn $variant={"boring"} onClick={() => navigate("/produkt")}>
-            <X size={20} />
+          <CircleBtn $variant={"boring"} onClick={() => navigate(-1)}>
+            <ArrowLeft size={20} />
           </CircleBtn>
         </div>
-        <Center>Mjölkboden</Center>
+        <Center>{$data.ownerInfo.ownerName}</Center>
         <Flex $direction={"row"} $gap={"s"} $justify={"flex-end"}>
           {/* The share and heart button can be their own components */}
           <CircleBtn $variant={"boring"}>
@@ -107,7 +172,9 @@ export default function Product({ loaderData }) {
           </CircleBtn>
         </Flex>
       </TopGrid>
-      <Display>Not Implemented: Product image should be displayed here</Display>
+      <ImageWrapper $url={$data.imagePath}>
+        Not Implemented: Product image should be displayed here
+      </ImageWrapper>
       <Flex $direction={"col"} $gap={"l"}>
         <Flex.Item $stretch={"width"}>
           <Wrapper $padding={"none"}>
@@ -117,8 +184,8 @@ export default function Product({ loaderData }) {
               $justify={"space-between"}
               $align={"center"}
             >
-              <h1>Gårdssmör</h1>
-              <Price>48 kr</Price>
+              <Title>{$data.title}</Title>
+              <Price>{$data.priceSek} kr</Price>
             </Flex>
             <Flex $direction={"row"} $justify={"flex-start"}>
               <Tractor />
@@ -148,14 +215,14 @@ export default function Product({ loaderData }) {
             </Wrapper>
           </Flex>
         </Flex.Item>
-        <Flex.Item stretch={"width"}>
+        <Flex.Item $stretch={"width"}>
           <h2>OM VARAN</h2>
-          <p>Gammaldags kärnat smör med flingsalt från gårdens egna kor.</p>
+          <p>{$data.note}</p>
         </Flex.Item>
         <Flex.Item $stretch={"width"}>
           <Wrapper $stretch $corner $background={"var(--color-tertiary)"} $padding={"m"}>
             <i>
-              <h4>Möt bonden</h4>
+              <h3>Möt bonden</h3>
               "Våra kor betar fritt på ängarna
               <br />
               Mjölkboden Saltas på ditt ärsle asdasfsjakgssd
@@ -164,21 +231,14 @@ export default function Product({ loaderData }) {
             </i>
           </Wrapper>
         </Flex.Item>
-        <Callout>
-          <ThermometerSnowflake size={20} color={"#ff8800"} />
-          <p>
-            Sint non eius nostrum aut. Doloremque et at ex dolorem sit labore. Assumenda repellendus
-            rerum et consequatur enim consequatur est ut. Provident aperiam placeat omnis omnis.
-            Eaque praesentium consequatur sint corrupti molestias accusamus qui est.
-          </p>
-        </Callout>
+        <Callout $productType={$data.productType} />
         <Flex.Item $stretch={"width"}>
           <Flex $direction={"row"}>
-            <Button>1</Button>
+            <Button>Kvantitet: 1/{$data.quantity}</Button>
             <Button $variant={"primary"}>Köp</Button>
           </Flex>
         </Flex.Item>
       </Flex>
-    </>
+    </ProductDisplay>
   );
 }
