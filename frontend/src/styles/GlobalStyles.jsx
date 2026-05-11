@@ -19,25 +19,18 @@ const GlobalStyle = createGlobalStyle`
     padding: 0;
     margin: 0;
     box-sizing: border-box;
-    color: var(--color-text);
   }
   body {
     padding-top: var(--header-height);
+    
+    color: var(--color-text);
   }
 
   /* The following CSS selectors affects <NavLink/> components */
   a.active {
-    color: var(--color-black);
     text-decoration: none;
-    &:hover{
-      text-decoration: underline;
-    }
-    button & {
-      color: #000000;
-    }
   }
   a.pending {
-    color: var(--color-grey);
     text-decoration: none;
   }
 

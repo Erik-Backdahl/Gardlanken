@@ -26,8 +26,8 @@ const Btn = styled.button`
     (props.$variant === "boring" && "#dddddd") ||
     (props.$variant === "primary" && "var(--color-primary)")};
 
-  box-shadow:inset ${(props) =>
-    (props.$variant === undefined && "0 0 0 2px var(--color-primary)") ||
+  box-shadow: ${(props) =>
+    (props.$variant === undefined && "inset 0 0 0 2px var(--color-primary)") ||
     (props.$variant === "transparent" && "none") ||
     (props.$variant === "boring" && "none") ||
     (props.$variant === "primary" && "none")};

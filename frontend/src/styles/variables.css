@@ -24,6 +24,7 @@
   /*Border variables*/
   /*Used for corners*/
   --border-radius-button: 16px;
+  --border-radius-card: 20px;
   --border-radius-menu: 8px;
   --border-radius-wrapper: 24px;
 
