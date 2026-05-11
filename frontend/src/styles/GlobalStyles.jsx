@@ -22,7 +22,7 @@ const GlobalStyle = createGlobalStyle`
   }
   body {
     padding-top: var(--header-height);
-    
+
     color: var(--color-text);
   }
 
@@ -37,6 +37,10 @@ const GlobalStyle = createGlobalStyle`
   button {
     cursor: pointer;
   }
+
+h1,h2,h3,h4,h5,h6 {
+  font-family: var(--font-title);
+}
 
   .flex {
     display: flex;
