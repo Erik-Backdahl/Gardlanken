@@ -25,7 +25,7 @@ const HeaderBar = styled.header`
   position: fixed;
   top: 0;
 
-  background: var(--color-primary);
+  background: var(--color-secondary);
   height: var(--header-height);
   width: 100%;
 `;
