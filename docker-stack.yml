@@ -33,9 +33,9 @@ services:
       - Jwt__Secret=${Jwt__Secret}
       - Jwt__Issuer=${Jwt__Issuer}
       - Jwt__Audience=${Jwt__Audience}
-      - ConnectionStrings__DefaultConnection=Server=db;Database=MaakerDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True
+      - ConnectionStrings__DefaultConnection=Server=backend-db;Database=MaakerDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O - http://localhost:5000/ || exit 1"]
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:5000/health || exit 1"]
       interval: 20s
       timeout: 5s
       retries: 5
@@ -62,7 +62,7 @@ services:
         - "traefik.http.routers.${stack_name}-api-https.tls.certresolver=le"
         - "traefik.http.services.${stack_name}-api.loadbalancer.server.port=5000"
 
-  db:
+  Backend-db:
     image: mcr.microsoft.com/mssql/server:2025-latest
     networks:
       - internal
