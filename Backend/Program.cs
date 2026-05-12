@@ -220,6 +220,7 @@ namespace Maaker
                 Console.WriteLine("connected \t\t" + DateTime.Now + "\t");
                 await next();
             });
+            app.MapGet("/health", () => Results.Ok());
 
             AuthenticationMapping.ConfigureEndpoints(app);
             CheckoutMapping.ConfigureEndpoints(app);
