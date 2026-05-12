@@ -40,9 +40,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 45s
-    depends_on:
-      db:
-        condition: service_healthy
     deploy:
       mode: replicated
       replicas: 1
@@ -62,7 +59,7 @@ services:
         - "traefik.http.routers.${stack_name}-api-https.tls.certresolver=le"
         - "traefik.http.services.${stack_name}-api.loadbalancer.server.port=5000"
 
-  Backend-db:
+  backend-db:
     image: mcr.microsoft.com/mssql/server:2025-latest
     networks:
       - internal
