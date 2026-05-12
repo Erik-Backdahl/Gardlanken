@@ -3,8 +3,8 @@
 stages:
   - build
   - test
-  - secret-detection
   - deploy
+  - cleanup
 
 
 docker-build-backend:
@@ -23,6 +23,9 @@ docker-build-backend:
         -t $CI_REGISTRY_IMAGE/backend:$image_tag \
         --cache-from $CI_REGISTRY_IMAGE/backend:latest \
         ./Backend
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_REF_NAME =~ /\//
 
 docker-build-frontend:
   stage: build
@@ -40,6 +43,11 @@ docker-build-frontend:
         -t $CI_REGISTRY_IMAGE/frontend:$image_tag \
         --cache-from $CI_REGISTRY_IMAGE/frontend:latest \
         ./frontend
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_REF_NAME =~ /\//
+
+
 sast:
   stage: test
 
@@ -50,20 +58,59 @@ include:
 variables:
   SECRET_DETECTION_ENABLED: 'true'
 
-secret_detection:
-  stage: secret-detection
 
-deploy:
+
+
+
+deploy_review:
     stage: deploy
     image: alpine:3.19
     before_script:
       - apk add --no-cache curl jq gettext bash
-    script:
-      - bash deploy.sh
     environment:
       name: review/$CI_COMMIT_REF_SLUG
-      url: https://$CI_PROJECT_NAMESPACE_SLUG-$CI_PROJECT_NAME-$CI_COMMIT_REF_SLUG.doe25.swarm.chas-lab.dev
+      url: https://$CI_PROJECT_NAME-$CI_COMMIT_REF_SLUG.doe25.swarm.chas-lab.dev
+      on_stop: stop_review
+    script:
+      - bash deploy.sh
+    rules:
+      - if: $CI_MERGE_REQUEST_ID
+      - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+        when: never
 
+
+deploy_production:
+    stage: deploy
+    image: alpine:3.19
+    before_script:
+      - apk add --no-cache curl jq gettext bash
+    environment:
+      name: production
+      url: https://${CI_PROJECT_NAME}-production.doe25.swarm.chas-lab.dev
+    script:
+        - export STACK_SUFFIX="prod"
+        - bash deploy.sh
     rules:
       - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-      - if: $CI_COMMIT_REF_NAME =~ /\//
+        when: manual
+
+
+stop_review:
+    stage: cleanup
+    image: alpine:3.19
+    before_script:
+      - apk add --no-cache curl jq gettext bash
+    environment:
+      name: review/$CI_COMMIT_REF_SLUG
+      action: stop
+    script:
+      - bash delete-stack.sh
+    allow_failure: true
+    rules:
+      - if: $CI_MERGE_REQUEST_ID
+        when: manual 
+      - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+        when: never
+
+
+
