@@ -88,15 +88,8 @@ namespace Backend.Repositories
                 query = query.Where(p => p.OwnerGuid == filter.OwnerGuid);
 
             if (filter.Categories is { Length: > 0 })
-            {
-                var validCategories = filter.Categories
-                    .Where(c => c != null)
-                    .ToArray();
-
-                if (validCategories.Length > 0)
-                    query = query.Where(p =>
-                        p.Categories.Any(c => validCategories.Contains(c.Title)));
-            }
+                query = query.Where(p =>
+                    p.Categories.Any(c => filter.Categories.Contains(c.Title)));
 
             if (filter.MinPriceSek.HasValue)
                 query = query.Where(p => p.PriceSek >= filter.MinPriceSek.Value);
