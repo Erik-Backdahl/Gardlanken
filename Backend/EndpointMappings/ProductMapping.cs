@@ -28,6 +28,7 @@ public class ProductMapping
             [FromBody] ProductFilterDTO filter,
             IProductService productService) =>
         {
+            
             var products = await productService.GetFilteredProductsAsync(filter);
             return Results.Ok(products);
         });

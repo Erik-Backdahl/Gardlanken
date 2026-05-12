@@ -1,40 +1,64 @@
 import styled from "styled-components";
-import { Outlet } from "react-router-dom";
 import ButtonSetAuth from "../layouts/ButtonSetAuth";
 import Icon from "@/common/components/Icon/Icon";
 
-const Wrapper = styled.div`
-  width: 100%;
-  height: 20vw;
+const Background = styled.div`
+  background-color: var(--color-secondary);
+  min-height: 100vh;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
 `;
 
-const Panel = styled.section`
+const Hero = styled.div`
+  width: 100%;
+  padding: var(--space-xl) var(--space-md) var(--space-xl);
   display: flex;
-  flex-flow: column nowrap;
+  flex-direction: column;
   justify-content: center;
-  align-items: left;
-  margin: auto;
-  padding: 5vw;
-  width: 90%;
-  height: 400px;
-  border: 1px solid black;
+  align-items: center;
+  gap: var(--gap-l);
+`;
+
+const Title = styled.h1`
+  color: var(--color-text-alt);
+  font-family: var(--font-title);
+  font-size: 2rem;
+  font-weight: var(--font-weight-bold);
+`;
+
+const Card = styled.section`
+  background-color: var(--color-primary);
+  border-radius: 90px 90px 0 0;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: var(--space-xl) var(--space-lg);
+`;
+
+const PanelInner = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 320px;
 `;
 
 export default function PageAuth() {
   return (
     <>
       <title>Logga in | Registrera</title>
-      <div>
-        <Wrapper>
-          <Icon alt="LOGO" src="" />
-        </Wrapper>
-        <Panel>
-          <ButtonSetAuth />
-        </Panel>
-      </div>
+      <Background>
+        <Hero>
+          <Title>Logga in</Title>
+        </Hero>
+        <Card>
+          <PanelInner>
+            <ButtonSetAuth />
+          </PanelInner>
+        </Card>
+      </Background>
     </>
   );
 }

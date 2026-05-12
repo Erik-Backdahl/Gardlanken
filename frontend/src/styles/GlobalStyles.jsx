@@ -22,7 +22,7 @@ const GlobalStyle = createGlobalStyle`
   }
   body {
     padding-top: var(--header-height);
-
+    margin: 0;
     color: var(--color-text);
   }
 
