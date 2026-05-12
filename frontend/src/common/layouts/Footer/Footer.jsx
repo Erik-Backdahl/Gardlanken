@@ -4,17 +4,10 @@ import FormEmail from "@/common/components/Forms/FormEmail";
 import FormInputEmail from "@/common/components/Forms/FormInputEmail";
 import Container from "../Container/Container";
 import ListEmpty from "@/common/components/List/ListEmpty";
-import { useLocation } from "react-router-dom";
 
 export default function Footer() {
-  const { pathname } = useLocation();
-
-  const hiddenOnPaths = ["/auth", "/auth/logga-in", "/auth/registrera"]; // add any paths here
-  const isShown = !hiddenOnPaths.includes(pathname);
-  
-  return (  
+  return (
     <>
-      {isShown && (
       <footer>
         <Container align="center">
           <Icon src={PathToLogo} alt="Logo" />
@@ -62,7 +55,6 @@ export default function Footer() {
           </p>
         </Container>
       </footer>
-      )}
     </>
   );
 }
