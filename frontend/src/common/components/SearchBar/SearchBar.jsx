@@ -1,6 +1,10 @@
 import { useState } from "react";
 
-const SearchBar = ({ onSearch, placeholder = "Sök..." }) => {
+const SearchBar = ({
+  onSearch,
+  placeholder = "Sök...",
+  variant = "default",
+}) => {
   const [value, setValue] = useState("");
 
   const handleChange = (e) => {
@@ -41,8 +45,28 @@ const SearchBar = ({ onSearch, placeholder = "Sök..." }) => {
     value={value}
     placeholder={placeholder}
     onChange={handleChange}
-    style={{ padding: "8px", paddingRight: "30px", flex: 1 }}
+    style={{
+    width: "420px",
+    padding: "14px 48px 14px 18px",
+    borderRadius: "999px",
+    border: "1px solid #d9d9d9",
+    fontSize: "16px",
+    outline: "none",
+    background: "var(--color-white)",
+  }}
   />
+
+  <span
+    style={{
+    position: "absolute",
+    right: "16px",
+    fontSize: "12px",
+    pointerEvents: "none",
+    color: "#666",
+  }}
+>
+  {variant === "event" ? "▼" : "🔍"}
+</span>
 
   {value && (
     <button
