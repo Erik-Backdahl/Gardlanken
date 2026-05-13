@@ -14,21 +14,23 @@ namespace Backend.Repositories
             dbContext = _dbContext;
         }
         
-        public async Task<Checkout> GetOrCreateAsync(string userGuid)
+        public async Task<Checkout?> GetCheckoutAsync(string userGuid)
         {
             var checkout = await dbContext.Checkouts
                 .Include(c => c.Items)
+                    .ThenInclude(i => i.Product)
                 .FirstOrDefaultAsync(c => c.UserGuid == userGuid);
 
-            if (checkout != null)
-                return checkout;
+            return checkout;
+        }
 
-            checkout = new Checkout
+        public async Task<Checkout> CreateCheckoutAsync(string userGuid)
+        {
+            var checkout = new Checkout
             {
                 UserGuid = userGuid,
                 Items = new List<CheckoutItem>()
             };
-
             dbContext.Checkouts.Add(checkout);
             await dbContext.SaveChangesAsync();
             return checkout;
@@ -36,42 +38,50 @@ namespace Backend.Repositories
 
         public async Task<CheckoutItem> AddProductAsync(string userGuid, string productGuid, int quantity)
         {
-            var checkout = await dbContext.Checkouts
-                .Include(c => c.Items)
-                .FirstOrDefaultAsync(c => c.UserGuid == userGuid);
+            var checkout = await GetCheckoutAsync(userGuid);
 
-            if (checkout == null)
+            var checkoutItem = checkout.Items.FirstOrDefault(i => i.ProductGuid == productGuid);
+
+
+            if (checkoutItem != null)
             {
-                checkout = new Checkout
-                {
-                    UserGuid = userGuid,
-                    Items = new List<CheckoutItem>()
-                };
-                dbContext.Checkouts.Add(checkout);
-            }
-            var checkoutProduct = checkout.Items.FirstOrDefault(cp => cp.ProductGuid == productGuid);
-            if (checkoutProduct != null)
-            {
-                checkoutProduct.Quantity += quantity;
+                checkoutItem.Quantity += quantity;
             }
             else
             {
-                checkout.Items.Add(new CheckoutItem
+                checkoutItem = new CheckoutItem
                 {
                     CheckoutGuid = checkout.CheckoutGuid,
                     ProductGuid = productGuid,
                     Quantity = quantity
-                });
+                };
+                checkout.Items.Add(checkoutItem);
             }
 
             await dbContext.SaveChangesAsync();
-            return checkout.Items.First(cp => cp.ProductGuid == productGuid);
+            return checkoutItem;
         }
 
-        public Task<bool> RemoveProductAsync(string userGuid, string productGuid) => throw new NotImplementedException();
-        public async Task ClearAsync(string subjectId) => throw new NotImplementedException();
+        public async Task RemoveProductAsync(string checkoutItemGuid)
+        {
+            var checkoutItem = await dbContext.CheckoutItems
+                .FindAsync(checkoutItemGuid);
 
+            dbContext.CheckoutItems.Remove(checkoutItem!);
+            await dbContext.SaveChangesAsync();
+        }
 
+        public async Task ClearAsync(string userGuid)
+        {
+            var checkout = await dbContext.Checkouts
+                .Include(c => c.Items)
+                .FirstOrDefaultAsync(c => c.UserGuid == userGuid);
+
+            if (checkout == null) return; // If checkout doesn't exist, nothing to clear
+            
+            checkout.Items.Clear();
+            await dbContext.SaveChangesAsync();
+        }
 
     }
 }
