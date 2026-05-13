@@ -9,20 +9,61 @@ namespace Backend.EndpointMappings
         {
             app.MapGet("/checkout", async (HttpContext context, ICheckoutService checkoutService) =>
             {
-                if (!context.User.Identity?.IsAuthenticated ?? true)
+                var userGuid = GetUserGuid(context);
+                if (userGuid == null) return Results.Unauthorized();
+
+                var checkout = await checkoutService.GetOrCreateCheckoutAsync(userGuid);
+                return Results.Ok(checkout);
+            }).RequireAuthorization();
+
+            app.MapPost("/checkout/items", async (HttpContext context, ICheckoutService checkoutService, string productGuid, int quantity) =>
+            {
+                var userGuid = GetUserGuid(context);
+                if (userGuid == null) return Results.Unauthorized();
+
+                try
                 {
-                    return Results.Unauthorized();
+                    var item = await checkoutService.AddProductAsync(userGuid, productGuid, quantity);
+                    return Results.Ok(item);
                 }
-                var userGuid = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                if (userGuid == null)
-                    return Results.BadRequest("No user Guid in claims");
-                var checkout = await checkoutService.GetOrCreateAsync(userGuid);
-                if (checkout != null)
+                catch (ArgumentException e) { return Results.BadRequest(e.Message); }
+                catch (KeyNotFoundException e) { return Results.NotFound(e.Message); }
+                catch (InvalidOperationException e) { return Results.Conflict(e.Message); }
+            }).RequireAuthorization();
+
+            app.MapDelete("/checkout/items/{productGuid}", async (HttpContext context, ICheckoutService checkoutService, string productGuid) =>
+            {
+                var userGuid = GetUserGuid(context);
+                if (userGuid == null) return Results.Unauthorized();
+
+                try
                 {
-                    return Results.Ok(checkout);
+                    await checkoutService.RemoveProductAsync(userGuid, productGuid);
+                    return Results.NoContent(); //används istället för Ok vid borttagning
                 }
-                return Results.NotFound();
-            });
+                catch (ArgumentException e) { return Results.BadRequest(e.Message); }
+                catch (KeyNotFoundException e) { return Results.NotFound(e.Message); }
+            }).RequireAuthorization();
+
+            app.MapDelete("/checkout", async (HttpContext context, ICheckoutService checkoutService) =>
+            {
+                var userGuid = GetUserGuid(context);
+                if (userGuid == null) return Results.Unauthorized();
+
+                try
+                {
+                    await checkoutService.ClearAsync(userGuid);
+                    return Results.NoContent();
+                }
+                catch (ArgumentException e) { return Results.BadRequest(e.Message); }
+                catch (KeyNotFoundException e) { return Results.NotFound(e.Message); }
+            }).RequireAuthorization();
+        }
+        //hjälpmetod för att få ut userGuid från claims, används i flera endpoints
+        private static string? GetUserGuid(HttpContext context)
+        {
+            if (!context.User.Identity?.IsAuthenticated ?? true) return null;
+            return context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         }
     }
 }
