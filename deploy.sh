@@ -47,6 +47,10 @@ if [[ -z "$STACK_ID" ]]; then
     -F "Name=$stack_name" \
     -F "SwarmID=$SWARM_ID" \
     -F "file=@deployable-stack.yml" | jq
+    echo "$CREATE_RESPONSE" | jq
+    if echo "$CREATE_RESPONSE" | grep -q "already exists"; then
+      exit 1
+    fi
 
 else
   echo "Updating Stack ID $STACK_ID..."
