@@ -3,7 +3,7 @@ import Button from "../Button/HeaderButton";
 import styled from "styled-components";
 import { CircleUserRound, ShoppingBasket, Search, LogOut, Bell, Toolbox } from "lucide-react";
 import Dropdown from "../Dropdown/Dropdown";
-import { checkLoginToken } from "@/common/services/localStorage";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 
 const NavList = styled.ul`
   display: flex;
@@ -19,6 +19,7 @@ const NavItem = styled.li`
 
 export default function Navigation() {
   const navigate = useNavigate();
+  const { isLoggedIn, logout } = useAuth();
 
   return (
     <>
@@ -29,13 +30,12 @@ export default function Navigation() {
           </Button>
         </NavItem>
         <NavItem>
-          {!checkLoginToken() && (
+          {!isLoggedIn ? (
             <Button onClick={() => navigate("/auth")}>
               <CircleUserRound size={24} />
               Logga in
             </Button>
-          )}
-          {checkLoginToken() && (
+          ) : (
             <Dropdown>
               <Dropdown.Toggle $inHeader>
                 <CircleUserRound size={24} /> Profil
@@ -50,7 +50,7 @@ export default function Navigation() {
                     <Toolbox size={20} />
                     Inställningar
                   </Dropdown.Item>
-                  <Dropdown.Item $isButton>
+                  <Dropdown.Item $isButton onClick={() => logout()}>
                     <LogOut size={20} />
                     Logga ut
                   </Dropdown.Item>

@@ -2,13 +2,14 @@ import styled from "styled-components";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Navigate, useNavigate } from "react-router-dom";
 import { loginUser } from "../services/authService";
+import { useAuth } from "../hooks/useAuth";
 
 import Button from "@/common/components/Button/Button";
 import Flexbox from "@/common/components/Flexbox/Flexbox";
 import Title from "@/common/components/Headings/Title";
-import { useToken } from "../hooks/useToken";
 
 export default function FormLogin() {
+  const { login, isLoggedIn } = useAuth();
   const navigate = useNavigate();
   const errRef = useRef();
   const [errMsg, setErrMsg] = useState();
@@ -16,28 +17,23 @@ export default function FormLogin() {
   const [email, setEmail] = useState("");
   const [pwd, setPwd] = useState("");
 
-  const [success, setSuccess] = useState(false);
-
   useEffect(() => {
     setErrMsg("");
   }, []);
 
-  const { addToken } = useToken();
   async function handleSubmit(event) {
     event.preventDefault();
-    let result = await loginUser(email, pwd);
-    if (!result) {
+    let token = await loginUser(email, pwd);
+    if (!token) {
       // Set error message.
       return;
     }
-    addToken();
-    console.log("Login submission form success.");
-    setSuccess(true);
+    login(token);
   }
 
   return (
     <>
-      {success ? <Navigate to="/user" /> : undefined}
+      {isLoggedIn ? <Navigate to="/user/" /> : undefined}
       <p></p>
       <Title $align="center">Logga in</Title>
       <form onSubmit={handleSubmit}>

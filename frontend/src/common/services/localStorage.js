@@ -57,20 +57,21 @@ export function setLoginToken(token) {
  * @description This function should only be called when user logs out or when the `"loginToken"` expires.
  */
 export function removeLoginToken() {
-  if (checkLoginToken()) {
+  try {
     localStorage.removeItem("loginToken");
-    console.debug("Removing loginToken. User is logged out.");
+    console.debug(`Removing "loginToken". User should be logged out.`);
     return true;
-  } else {
-    console.debug("Could not remove loginToken.");
+  } catch {
+    console.error(
+      `Error: failed to remove "loginToken" because it does not exists in localStorage.`,
+    );
     return false;
   }
 }
 
 /**
  * Gets the `"loginToken"` value from `localStorage`.
- * @returns {*} The `token` as a JS object.
- * @private This function should not be exported.
+ * @returns {*} A JS object containing the encrypted `token` and the decrypted token.
  */
 export function getLoginToken() {
   if (checkLoginToken()) {
@@ -100,16 +101,13 @@ export function getLoginToken() {
  * Checks if `"loginToken"` in `localStorage` has expired. If it has expired, `"loginToken"` will be removed and the user is logged out.
  * @returns {boolean} `True`, if `token` has expired and is no longer valid. Otherwise, returns `false`.
  */
-export function checkExpiredToken() {
-  let token = getLoginToken();
-  console.debug("Token retrieved:\n" + token + "\nToken expiration date: " + token.expires);
-
-  if (compareCurrentTime(token.expires) === false) {
+export function checkExpiredToken(token) {
+  const decoded = jwtDecode(token);
+  if (compareCurrentTime(decoded.exp)) {
     console.debug("loginToken has not expired yet.");
     return false;
   }
   console.debug("loginToken has expired.");
-  localStorage.removeItem("loginToken");
   return true;
 }
 
