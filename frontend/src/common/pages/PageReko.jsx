@@ -8,7 +8,7 @@ export default function PageReko() {
   let {rekoId} = useParams();
   // If 'isLoading' is 'false', it can show a loading bar component.
   const [isLoading, setIsLoading] = useState(true);
-  const [products, setProducts] = useState();
+  const [products, setProducts] = useState([]);
 
   // 'useEffect' will run each time user navigates to this page.
   useEffect(() => {
