@@ -3,14 +3,15 @@ import { useEffect, useState, useRef } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { registerNewUser } from "../services/authService";
+import { useAuth } from "../hooks/useAuth";
 import { EMAIL_REGEX, PWD_REGEX } from "@/common/types/regex";
 
 import Flexbox from "@/common/components/Flexbox/Flexbox";
 import Title from "@/common/components/Headings/Title";
 import Button from "@/common/components/Button/Button";
-import { useToken } from "../hooks/useToken";
 
 export default function FormRegister() {
+  const { login, isLoggedIn } = useAuth();
   const navigate = useNavigate();
   const errRef = useRef();
 
@@ -27,7 +28,6 @@ export default function FormRegister() {
   const [focusMatch, setFocusMatch] = useState(false);
 
   const [ErrMsg, setErrMsg] = useState("");
-  const [success, setSuccess] = useState(false);
 
   const emailRef = useEffect(() => {
     const result = EMAIL_REGEX.test(email);
@@ -47,25 +47,19 @@ export default function FormRegister() {
     setErrMsg("");
   }, [pwd, match]);
 
-  const { addToken } = useToken();
-
   async function handleSubmit(event) {
     event.preventDefault();
-    let result = await registerNewUser(email, pwd);
-    if (!result) {
+    let token = await registerNewUser(email, pwd);
+    if (!token) {
       // Set error message.
       return;
     }
-    // The code below should be inside its own file: useToken.jsx
-    addToken();
-    //
-    console.log("Successfully registered.");
-    setSuccess(true);
+    login(token);
   }
 
   return (
     <>
-      {success ? <Navigate to="/user/" /> : undefined}
+      {isLoggedIn ? <Navigate to="/user/" /> : undefined}
       <p ref={errRef} className={ErrMsg ? "visible" : "hidden"}>
         {ErrMsg}
       </p>

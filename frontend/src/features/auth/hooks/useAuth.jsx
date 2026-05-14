@@ -1,31 +1,51 @@
-import { checkLoginToken } from "@/common/services/localStorage";
-import { createContext, useContext, useEffect } from "react";
-import { useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import {
+  setLoginToken,
+  removeLoginToken,
+  getLoginToken,
+  checkExpiredToken,
+} from "@/common/services/localStorage";
 
-export const AuthContext = createContext();
-
-export function AuthProvider({ children }) {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [user, setUser] = useState(null);
-
-  (useEffect(() => {
-    if (user) {
-      setIsLoggedIn(true);
-      console.debug(
-        `User login info set to AuthProvider.\nIs logged in: ${isLoggedIn}\nUser info: ${user}`,
-      );
-    } else {
-      setIsLoggedIn(false);
-      console.debug(
-        `No loginInfo in AuthProvider.\nIs logged in: ${isLoggedIn}\nUser info: ${user}`,
-      );
-    }
-  }),
-    [user]); // useEffect runs everytime 'user' is affected by 'setUser'.
-
-  return <AuthContext.Provider value={{ user, setUser }}>{children}</AuthContext.Provider>;
-}
+const AuthContext = createContext();
 
 export function useAuth() {
   return useContext(AuthContext);
+}
+
+export function AuthProvider({ children }) {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    const token = getLoginToken();
+
+    if (token) {
+      // Logs out if loginToken has expired
+      if (!checkExpiredToken(token.token)) {
+        setIsLoggedIn(true);
+      } else {
+        logout();
+      }
+    } else {
+      setIsLoggedIn(false);
+    }
+
+    return () => {
+      token;
+    };
+  }, []);
+
+  function login(token) {
+    console.log("Logging in...");
+    setLoginToken(token);
+    setIsLoggedIn(true);
+  }
+  function logout() {
+    console.log("Logging out...");
+    removeLoginToken();
+    setIsLoggedIn(false);
+  }
+
+  return (
+    <AuthContext.Provider value={{ login, logout, isLoggedIn }}>{children}</AuthContext.Provider>
+  );
 }
