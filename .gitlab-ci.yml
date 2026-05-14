@@ -73,6 +73,7 @@ deploy_review:
       on_stop: stop_review
     script:
       - bash deploy.sh
+      - export STACK_SUFFIX="review"
     rules:
       - if: $CI_MERGE_REQUEST_ID
       - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
@@ -88,7 +89,7 @@ deploy_production:
       name: production
       url: https://${CI_PROJECT_NAME}-production.doe25.swarm.chas-lab.dev
     script:
-        - export STACK_SUFFIX="prod"
+        - export STACK_SUFFIX="production"
         - bash deploy.sh
     rules:
       - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
@@ -108,7 +109,7 @@ stop_review:
     allow_failure: true
     rules:
       - if: $CI_MERGE_REQUEST_ID
-        when: manual 
+        when: manual
       - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
         when: never
 
