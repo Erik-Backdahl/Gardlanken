@@ -1,12 +1,15 @@
-
-
 import SearchBar from "../components/SearchBar/SearchBar";
 import Hero from "../components/Hero/Hero";
 import { Wrapper } from "../components/Wrapper";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { getNearbyRekoRings } from "../services/rekoRingService"; 
 
 export default function PageHome() {
+
+  const [rekoRing, setRekoRing] = useState();
+  const [loading, setLoading] = useState(true);
+  const [amount, setAmount] = useState(10);
 const productsScrollRef = useRef(null);
 const producersScrollRef = useRef(null);
 
@@ -170,6 +173,27 @@ return (
             onSearch={(text) => console.log(text)}
             variant={"event"}
           />
+          <SearchBar
+             placeholder="Välj kommun"
+             onSearch={async (text) => {
+                try {
+                   setLoading(true);
+
+                   const data = await getNearbyRekoRings(text, amount);
+
+                   setRekoRings(data);
+                   } catch (error) {
+                     console.error(error);
+                   } finally {
+                     setLoading(false);
+                   }
+                }}
+             />
+          <select value={amount} onChange={(e) => setAmount(Number(e.target.value))}>
+            <option value={5}>5</option>
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+          </select>
         </Wrapper>
       </Wrapper>
 
