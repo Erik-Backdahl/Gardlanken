@@ -69,7 +69,7 @@ deploy_review:
       - apk add --no-cache curl jq gettext bash
     environment:
       name: review/$CI_COMMIT_REF_SLUG
-      url: https://$CI_PROJECT_NAME-$CI_COMMIT_REF_SLUG.doe25.swarm.chas-lab.dev
+      url: https://$CI_PROJECT_NAMESPACE_SLUG-$CI_PROJECT_NAME-review-$CI_COMMIT_REF_SLUG.doe25.swarm.chas-lab.dev
       on_stop: stop_review
     script:
       - export STACK_SUFFIX="review"
@@ -87,7 +87,7 @@ deploy_production:
       - apk add --no-cache curl jq gettext bash
     environment:
       name: production
-      url: https://${CI_PROJECT_NAME}-production.doe25.swarm.chas-lab.dev
+      url: https://$CI_PROJECT_NAMESPACE_SLUG-$CI_PROJECT_NAME-review-$CI_COMMIT_REF_SLUG.doe25.swarm.chas-lab.dev
     script:
         - export STACK_SUFFIX="production"
         - bash deploy.sh
