@@ -42,11 +42,11 @@ STACK_ID=$(curl  "${PORTAINER_API_URL}/stacks" \
 
 if [[ -z "$STACK_ID" ]]; then
   echo "Creating new Stack"
-  curl  -X POST "${PORTAINER_API_URL}/stacks/create/swarm/file?endpointId=${ENDPOINT_ID}" \
+  CREATE_RESPONSE=$(curl  -X POST "${PORTAINER_API_URL}/stacks/create/swarm/file?endpointId=${ENDPOINT_ID}" \
     -H "X-API-Key: ${PORTAINER_TOKEN}" \
     -F "Name=$stack_name" \
     -F "SwarmID=$SWARM_ID" \
-    -F "file=@deployable-stack.yml" | jq
+    -F "file=@deployable-stack.yml")
     echo "$CREATE_RESPONSE" | jq
     if echo "$CREATE_RESPONSE" | grep -q "already exists"; then
       exit 1
