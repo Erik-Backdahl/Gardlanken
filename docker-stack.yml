@@ -84,26 +84,6 @@ services:
         limits:
           memory: 2G
 
-  adminer:
-    image: adminer:latest
-    networks:
-      - traefik-public
-      - internal
-    deploy:
-      mode: replicated
-      replicas: 1
-      labels:
-        - "traefik.enable=true"
-        - "traefik.constraint-label=traefik-public"
-        - "traefik.swarm.network=traefik-public"
-        - "traefik.http.routers.${stack_name}-adminer-http.rule=Host(`db.${stack_name}.doe25.swarm.chas-lab.dev`)"
-        - "traefik.http.routers.${stack_name}-adminer-http.entrypoints=http"
-        - "traefik.http.routers.${stack_name}-adminer-http.middlewares=https-redirect"
-        - "traefik.http.routers.${stack_name}-adminer-https.rule=Host(`db.${stack_name}.doe25.swarm.chas-lab.dev`)"
-        - "traefik.http.routers.${stack_name}-adminer-https.entrypoints=https"
-        - "traefik.http.routers.${stack_name}-adminer-https.tls=true"
-        - "traefik.http.routers.${stack_name}-adminer-https.tls.certresolver=le"
-        - "traefik.http.services.${stack_name}-adminer.loadbalancer.server.port=8080"
 
 networks:
   traefik-public:
