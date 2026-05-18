@@ -42,6 +42,7 @@ docker-build-frontend:
       docker buildx build --push \
         -t $CI_REGISTRY_IMAGE/frontend:$image_tag \
         --cache-from $CI_REGISTRY_IMAGE/frontend:latest \
+        --build-arg VITE_API_URL=$VITE_API_URL \
         ./frontend
   rules:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
