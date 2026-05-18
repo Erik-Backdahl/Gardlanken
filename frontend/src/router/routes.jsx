@@ -8,6 +8,7 @@ import AuthGuard from "./AuthGuard";
 //   ./src/common/pages/                   for common generic pages
 //   ./src/features/<feature-name>/pages/  for pages specfic to a feature
 import Page from "@/common/pages";
+import PageUser from "@/features/user/pages";
 import PageLogin from "@/features/auth/pages/PageLogin";
 import PageRegister from "@/features/auth/pages/PageRegister";
 import PageAuth from "@/features/auth/pages/PageAuth";
@@ -38,21 +39,37 @@ const routes = createBrowserRouter([
         element: <PageProduct />,
       },
       {
-        path: "/reko/:rekoId",
-        element: <Page.Reko />,
+        path: "/hitta/reko",
+        children: [
+          {
+            path: ":rekoId",
+            element: <Page.Reko />,
+          },
+        ],
       },
       {
         path: "/producent/:producerId",
         element: <Page.Producer />,
       },
       {
-        // WIP: Testing user page routing
         path: "/user",
         element: <ProtectedRoutes />,
         children: [
           {
-            path: true,
             path: ":userId",
+            element: <PageUser.Profile />,
+            children: [
+              {
+                path: "reko",
+              },
+              {
+                path: "produkt",
+              },
+            ],
+          },
+          {
+            path: "dashboard",
+            element: <PageUser.Dashboard />,
           },
         ],
       },

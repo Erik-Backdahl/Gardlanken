@@ -1,11 +1,19 @@
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
-export default function PageUserProfile(){
-  const params = useParams();
+export default function PageUserProfile() {
+  const { userId } = useParams();
+  const [isLoading, setIsLoading] = useState(true);
 
-  return(
+  useEffect(()=> {
+
+  }, [])
+
+  return (
     <>
-      <h1>Welcome User {params.userId}</h1>
+      <title>{`Profil | ${userId}`}</title>
+      {isLoading && <h1>{`Loading...`}</h1>}
+      {!isLoading && <h1>Welcome User {userId}</h1>}
     </>
-  )
+  );
 }
