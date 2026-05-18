@@ -1,4 +1,5 @@
 import { BASE_URL, PATH_FILTER, PATH_PRODUCTS } from "@/common/types/endpointUrl";
+import { throwError } from "@/common/services/utils";
 
 /**
  * An example of a search obj to be used for filtering.
@@ -89,17 +90,3 @@ export async function getProductById(productId) {
     });
 }
 
-/**
- *
- * @param {*} response Response object that failed the validation check.
- * @example
- * // Simple validation check
- * if (!response.ok) {
- *   throw throwError(response);
- * }
- * @returns Error message including the reason for error.
- */
-async function throwError(response) {
-  let err = await response.json();
-  return new Error(`Error:\n${JSON.stringify(err)}`);
-}

@@ -1,6 +1,6 @@
 import styled from "styled-components";
 import { useEffect, useState, useRef } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { registerNewUser } from "../services/authService";
 import { useAuth } from "../hooks/useAuth";
@@ -49,17 +49,21 @@ export default function FormRegister() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    let token = await registerNewUser(email, pwd);
-    if (!token) {
-      // Set error message.
-      return;
-    }
-    login(token);
+    await registerNewUser(email, pwd)
+      .then((token) => {
+        if (!token) {
+          // Set error message.
+          return;
+        }
+        login(token);
+      })
+      .then(() => {
+        navigate("/user/dashboard");
+      });
   }
 
   return (
     <>
-      {isLoggedIn ? <Navigate to="/user/" /> : undefined}
       <p ref={errRef} className={ErrMsg ? "visible" : "hidden"}>
         {ErrMsg}
       </p>

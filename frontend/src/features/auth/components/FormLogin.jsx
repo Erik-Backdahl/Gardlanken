@@ -1,6 +1,6 @@
 import styled from "styled-components";
 import { useEffect, useRef, useState } from "react";
-import { NavLink, Navigate, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { loginUser } from "../services/authService";
 import { useAuth } from "../hooks/useAuth";
 
@@ -23,17 +23,21 @@ export default function FormLogin() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    let token = await loginUser(email, pwd);
-    if (!token) {
-      // Set error message.
-      return;
-    }
-    login(token);
+    await loginUser(email, pwd)
+      .then((token) => {
+        if (!token) {
+          // Set error message.
+          return;
+        }
+        login(token);
+      })
+      .then(() => {
+        navigate("/user/dashboard");
+      });
   }
 
   return (
     <>
-      {isLoggedIn ? <Navigate to="/user/" /> : undefined}
       <p></p>
       <Title $align="center">Logga in</Title>
       <form onSubmit={handleSubmit}>

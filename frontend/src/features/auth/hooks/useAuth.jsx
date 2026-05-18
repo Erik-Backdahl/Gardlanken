@@ -45,16 +45,14 @@ export function AuthProvider({ children }) {
         });
         setIsLoggedIn(true);
       } else {
-        logout();
+        setUser(null);
+        setIsLoggedIn(false);
+        removeLoginToken();
       }
     } else {
       setUser(null);
       setIsLoggedIn(false);
     }
-
-    return () => {
-      token;
-    };
   }, []);
 
   function login(token) {

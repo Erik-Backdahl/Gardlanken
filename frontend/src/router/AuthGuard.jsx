@@ -13,6 +13,6 @@ export default function AuthGuard() {
     return <Outlet />;
   } else {
     console.log(`Redirected to user page.`);
-    return <Navigate to="/user/:userid" replace />;
+    return <Navigate to="/user/dashboard" replace />;
   }
 }
