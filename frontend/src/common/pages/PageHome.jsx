@@ -3,7 +3,6 @@ import Hero from "../components/Hero/Hero";
 import { Wrapper } from "../components/Wrapper";
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { getNearbyRekoRings } from "../services/rekoRingService"; 
 
 export default function PageHome() {
 
