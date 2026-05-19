@@ -70,11 +70,10 @@ deploy_review:
       - apk add --no-cache curl jq gettext bash
     environment:
       name: review/$CI_COMMIT_REF_SLUG
-      url: https://$CI_PROJECT_NAMESPACE_SLUG-$CI_PROJECT_NAME-review-${CI_COMMIT_REF_SLUG:0:11}.doe25.swarm.chas-lab.dev
+      url: https://$CI_PROJECT_NAMESPACE_SLUG-$CI_PROJECT_NAME-review-$CI_COMMIT_REF_SLUG.doe25.swarm.chas-lab.dev
       on_stop: stop_review
     script:
-      - export CI_COMMIT_REF_SLUG="${CI_COMMIT_REF_SLUG:0:11}"
-      - export STACK_SUFFIX="rev"
+      - export STACK_SUFFIX="review"
       - bash deploy.sh
     rules:
       - if: $CI_MERGE_REQUEST_ID
@@ -107,7 +106,6 @@ stop_review:
       name: review/$CI_COMMIT_REF_SLUG
       action: stop
     script:
-      - export CI_COMMIT_REF_SLUG="${CI_COMMIT_REF_SLUG:0:11}"
       - bash delete-stack.sh
     allow_failure: true
     rules:
