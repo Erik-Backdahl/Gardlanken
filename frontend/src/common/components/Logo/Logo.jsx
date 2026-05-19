@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { NavLink } from "react-router-dom";
+import { Tractor } from "lucide-react";
 
 const Anchor = styled(NavLink)`
   margin: 0;
@@ -7,22 +8,24 @@ const Anchor = styled(NavLink)`
   box-sizing: border-box;
   height: var(--header-height);
   width: 56px;
+  color: var(--color-white);
+  display: flex;
+  justify-content: center;
+  align-items: center;
 
   &:hover {
     background-color: var(--color-hover);
   }
 `;
 
-const Img = styled.img`
+const Icon = styled(Tractor)`
   margin: auto;
-  width: 100%;
-  height: 100%;
 `;
 
 export default function Logo() {
   return (
     <Anchor to={"/"} title="Hem" reloadDocument>
-      <Img alt="Logotyp" src="src/assets/svg/vite.svg" />
+      <Icon size={50} strokeWidth={1} />
     </Anchor>
   );
 }
