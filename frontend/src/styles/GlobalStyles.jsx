@@ -38,9 +38,24 @@ const GlobalStyle = createGlobalStyle`
     cursor: pointer;
   }
 
-h1,h2,h3,h4,h5,h6 {
-  font-family: var(--font-title);
-}
+  h1,h2,h3,h4,h5,h6 {
+    font-family: var(--font-title);
+  }
+  h1 {
+    font-size: var(--font-size-3xl);
+  }
+  h2 {
+    font-size: var(--font-size-2xl);
+  }
+  h3 {
+    font-size: var(--font-size-xl);
+  }
+  h4 {
+    font-size: var(--font-size-l);
+  }
+  p {
+    font-size: var(--font-size-m);
+  }
 
   .flex {
     display: flex;

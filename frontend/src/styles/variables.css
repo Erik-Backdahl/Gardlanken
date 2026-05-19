@@ -13,11 +13,13 @@
   --font-title: kreon;
 
   /*Font storlekar*/
+  --font-size-xs: 12px;
   --font-size-s: 14px;
   --font-size-m: 16px;
   --font-size-l: 18px;
   --font-size-xl: 20px;
-  --font-size-2xl: 24px;
+  --font-size-2xl: 25px;
+  --font-size-3xl: 40px;
 
   /*Used for editing font thickness */
   --font-weight-light: 200;
@@ -63,10 +65,22 @@
 
   /*Colour variables*/
   /*Used for colouring everything*/
-  --color-primary: #637c63;
+  --color-primary: #3c5941;
+  --color-primary-dark: #263829;
+  --color-primary-light: #748b78;
+  --color-primary-muted: #56785c;
+  --color-surface: #fff9ef;
+  --color-surface-alt: #f0e5dc;
+  --color-accent: #fed2b6;
+
+  /* #region Old color variables. Any components that use these
+  should be replaced with the ones above */
+
   --color-secondary: #354c3c;
   --color-tertiary: rgb(196, 208, 195);
-  --color-accent: rgb(6, 68, 24);
+
+  /* #endregion */
+
   --color-text: #000000;
   --color-text-alt: #ffffff;
   --color-white: #ffffff;
@@ -98,18 +112,22 @@
   --background-modifier-border: var(--color-green);
 
   --header-height: 56px;
-  --layout-inline-padding: max(var(--space-xs), calc(50vw - 512.5px));
+  --layout-inline-padding: max(0, calc(50vw - 512.5px));
 }
 
 .dark {
-  /*Used for colouring dark mode, if implemented. */
+  /*Used for colouring dark mode. */
   --color-primary: #355d35;
-  --color-secondary: #1f2a23;
-  --color-tertiary: #2e3a30;
   --color-accent: #78bc81;
+
   --color-text: #ffffff;
   --color-text-alt: #000000;
-
   --color-hover: rgba(255, 255, 255, 0.25);
   --color-hover-alt: rgba(0, 0, 0, 0.25);
+
+  /* #region Old colour variables. */
+  --color-secondary: #1f2a23;
+  --color-tertiary: #2e3a30;
+
+  /* #endregion */
 }
