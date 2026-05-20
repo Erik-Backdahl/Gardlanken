@@ -74,11 +74,7 @@ return (
   $background={"var(--color-primary)"}
 >
   <title>Hem</title>
-  <Hero
-    $background={
-      "center / cover no-repeat url(src/assets/images/hero1.jpg)"
-    }
-  >
+  <Hero>
     <Wrapper
       $background={"var(--color-tertiary)"}
       $width={"min(640px, calc(100% - 32px))"}
