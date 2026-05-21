@@ -6,10 +6,14 @@
   font-family: kreon;
   src: url(../assets/fonts/Kreon-VariableFont_wght.ttf);
 }
+@font-face {
+  font-family: signika;
+  src: url(../assets/fonts/Signika-VariableFont_GRAD\,wght.ttf);
+}
 :root {
   /*Font variables*/
   /*Font families*/
-  --font-text: Helvetica, sans-serif;
+  --font-text: signika, sans-serif;
   --font-title: kreon;
 
   /*Font storlekar*/
