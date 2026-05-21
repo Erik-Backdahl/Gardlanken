@@ -69,9 +69,26 @@ namespace Backend.Repositories
 
             return appUser?.DomainUserGuid != null;
         }
+        public async Task<bool> ApplicationUserExistsByDomainUserId(string domainUserId)
+        {
+            var appUser = await dbContext.ApplicationUsers
+                .SingleOrDefaultAsync(u => u.DomainUserGuid == domainUserId);
+            return appUser != null;
+        }
+        public async Task<bool> ProducerExistsByDomainUserId(string domainUserId)
+        {
+            var producer = await dbContext.Producers
+                .SingleOrDefaultAsync(u => u.UserGuid == domainUserId);
+            return producer != null;
+        }
         public async Task<ApplicationUser?> GetUserBySubjectId(string subjectId) =>
             await dbContext.ApplicationUsers.SingleOrDefaultAsync(u => u.Id == subjectId);
-
+        public async Task<ApplicationUser?> GetUserByDomainUserId(string domainUserId) =>
+            await dbContext.ApplicationUsers.Include(u => u.DomainUser).SingleOrDefaultAsync(u => u.DomainUserGuid == domainUserId);
+        public async Task<DomainUser?> GetDomainUserbyDomainUserId(string domainUserId) =>
+            await dbContext.DomainUsers.SingleOrDefaultAsync(u => u.UserGuid == domainUserId);
+        public async Task<Producer?> GetProducerByDomainUserId(string domainUserId) =>
+            await dbContext.Producers.SingleOrDefaultAsync(p => p.UserGuid == domainUserId);
         public async Task<ApplicationUser?> GetUserByEmailAsync(string emailNormalized) =>
             await dbContext.ApplicationUsers.SingleOrDefaultAsync(u => u.NormalizedEmail == emailNormalized);
 
