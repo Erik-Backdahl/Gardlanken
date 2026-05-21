@@ -21,7 +21,7 @@ public class DomainUser
     public DateTime DateCreated { get; set; } = DateTime.UtcNow;
     public ICollection<OngoingOrder> OngoingOrders { get; set; } = [];
     public OptionalUserParameters OptionalUserParameters { get; set; } = new();
-    public Checkout Checkout { get; set; } = new();
+    public Checkout? Checkout { get; set; }
     public ICollection<RekoRing> CurrentAdmin { get; set; } = [];
 
 }

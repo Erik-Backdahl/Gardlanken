@@ -134,6 +134,7 @@ namespace Maaker
             // Register services
             // Repositories
             builder.Services.AddScoped<ICheckoutRepository, CheckoutRepository>();
+            builder.Services.AddScoped<IConvertUserRepository, ConvertUserRepository>();
             builder.Services.AddScoped<IFollowRepository, FollowRepository>();
             builder.Services.AddScoped<INewUserRepository, NewUserRepository>();
             builder.Services.AddScoped<IPictureRepostitory, PictureRepository>();
@@ -143,6 +144,7 @@ namespace Maaker
 
             // Services
             builder.Services.AddScoped<ICheckoutService, CheckoutService>();
+            builder.Services.AddScoped<IConvertUserService, ConvertUserService>();
             builder.Services.AddScoped<INewUserService, NewUserService>();
             builder.Services.AddScoped<IPictureService, PictureService>();
             builder.Services.AddScoped<IProductService, ProductService>();
@@ -225,6 +227,7 @@ namespace Maaker
 
             AuthenticationMapping.ConfigureEndpoints(app);
             CheckoutMapping.ConfigureEndpoints(app);
+            ConvertUserMapping.ConfigureEndpoints(app);
             PictureMapping.ConfigureEndpoints(app);
             ProductMapping.ConfigureEndpoints(app);
             RekoRingMapping.ConfigureEndpoints(app);
