@@ -1,4 +1,4 @@
-// Create a DTO that only has what the frontend needs
+// A DTO that only has what the frontend needs
 public class RekoRingDto
 {
     public required string Guid { get; set; }
