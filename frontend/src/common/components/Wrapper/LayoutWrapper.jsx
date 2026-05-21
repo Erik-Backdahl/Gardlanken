@@ -2,7 +2,7 @@ import styled from "styled-components";
 
 const Wrap = styled.div`
   margin: 0;
-  padding: 0 var(--layout-inline-padding);
+  padding: 0;
   outline: none;
   width: 100%;
   background: ${(props) => props.$background || "transparent"};

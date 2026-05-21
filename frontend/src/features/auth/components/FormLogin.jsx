@@ -1,77 +1,114 @@
-import styled from "styled-components";
-import { useEffect, useRef, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { loginUser } from "../services/authService";
-import { useAuth } from "../hooks/useAuth";
+  import styled from "styled-components";
+  import { useEffect, useState } from "react";
+  import { useNavigate } from "react-router-dom";
+  import { loginUser } from "../services/authService";
+  import { useAuth } from "../hooks/useAuth";
+  import { Mail, KeyRound } from "lucide-react";
+  import Button from "@/common/components/Button/Button";
+import InputField from "@/common/components/Input/Input";
 
-import Button from "@/common/components/Button/Button";
-import Flexbox from "@/common/components/Flexbox/Flexbox";
-import Title from "@/common/components/Headings/Title";
+  const Section = styled.section`
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  `;
+  const LoginWrapper = styled.div`
+    margin-top: 10px;
+    width: 80%;
+    align-self: center;
+  `;
 
-export default function FormLogin() {
-  const { login, isLoggedIn } = useAuth();
-  const navigate = useNavigate();
-  const errRef = useRef();
-  const [errMsg, setErrMsg] = useState();
+  const Label = styled.label`
+    font-size: 0.9rem;
+    color: var(--color-text-light, #fff);
+    align-self: center;
+  `;
 
-  const [email, setEmail] = useState("");
-  const [pwd, setPwd] = useState("");
+  const InputWrapper = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--color-input-bg, #f5f0e8);
+    border-radius: 10px;
+    padding: 7px 16px;
+    width: 65%;
+    align-self: center;
+    border: 1px solid var(--color-text-dark, #333);
+    text-overflow: ellipsis;
+  `;
 
-  useEffect(() => {
-    setErrMsg("");
-  }, []);
+  const StyledInput = styled.input`
+    border: none;
+    background: transparent;
+    outline: none;
+    flex: 1;
+    font-size: 1rem;
+    color: var(--color-text-dark, #333);
+    font-size: 0.9rem;
+  `;
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    await loginUser(email, pwd)
-      .then((token) => {
-        if (!token) {
-          // Set error message.
-          return;
-        }
+  const IconWrapper = styled.span`
+    display: flex;
+    align-items: center;
+    color: var(--color-text-muted, #888);
+  `;
+
+  const Form = styled.form`
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  `;
+
+  export default function FormLogin() {
+    const { login } = useAuth();
+    const navigate = useNavigate();
+    const [email, setEmail] = useState("");
+    const [pwd, setPwd] = useState("");
+
+    useEffect(() => {}, []);
+
+    async function handleSubmit(event) {
+      event.preventDefault();
+      await loginUser(email, pwd).then((token) => {
+        if (!token) return;
         login(token);
-      })
-      .then(() => {
+      }).then(() => {
         navigate("/user/dashboard");
       });
-  }
+    }
 
-  return (
-    <>
-      <p></p>
-      <Title $align="center">Logga in</Title>
-      <form onSubmit={handleSubmit}>
-        <Flexbox $direction="col" $gap="m">
-          <div>
-            <label htmlFor="email" className="flex row">
-              E-postadress:
-            </label>
-            <input
-              type="email"
-              id="email"
-              autoComplete="off"
-              onChange={(e) => setEmail(e.target.value)}
-              autoFocus
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="pwd" className="flex row">
-              Lösenord:
-            </label>
-            <input type="password" id="pwd" onChange={(e) => setPwd(e.target.value)} required />
-            <div className="width-max flex row end">
-              <NavLink>Glömt lösenord?</NavLink>
-            </div>
-          </div>
-          <Flexbox $direction={"row"} $justify={"center"} $gap={"s"}>
-            <Button onClick={() => navigate("/auth")} type={"button"}>
-              Avbryt
-            </Button>
-            <Button $variant={"primary"}>Logga in</Button>
-          </Flexbox>
-        </Flexbox>
-      </form>
-    </>
-  );
-}
+    return (
+      <Form onSubmit={handleSubmit}>
+        
+
+        <InputField
+          id="email"
+          label="E-postadress"
+          type="email"
+          icon={<Mail size={18} />}
+          autoComplete="off"
+          onChange={(e) => setEmail(e.target.value)}
+          autoFocus
+          required
+        />
+
+        <InputField
+          id="pwd"
+          label="Lösenord"
+          type="password"
+          icon={<KeyRound size={18} />}
+          onChange={(e) => setPwd(e.target.value)}
+          required
+        />
+
+        <LoginWrapper>
+          <Button type="submit" $variant="primary" $stretch>
+            Logga in
+          </Button>
+        </LoginWrapper>
+
+      </Form>
+    );
+  }
