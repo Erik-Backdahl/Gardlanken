@@ -9,11 +9,11 @@ import AuthGuard from "./AuthGuard";
 //   ./src/features/<feature-name>/pages/  for pages specfic to a feature
 import Page from "@/common/pages";
 import PageUser from "@/features/user/pages";
-import PageLogin from "@/features/auth/pages/PageLogin";
 import PageRegister from "@/features/auth/pages/PageRegister";
 import PageAuth from "@/features/auth/pages/PageAuth";
 import PageRedirect from "@/features/auth/pages/PageRedirect";
 import PageProduct from "@/features/product/pages/PageProduct";
+import PageOauthCallback from "@/features/auth/pages/PageOauthCallback";
 
 const routes = createBrowserRouter([
   {
@@ -82,10 +82,6 @@ const routes = createBrowserRouter([
             element: <PageAuth />,
           },
           {
-            path: "logga-in",
-            element: <PageLogin />,
-          },
-          {
             path: "registrera",
             element: <PageRegister />,
           },
@@ -95,6 +91,10 @@ const routes = createBrowserRouter([
           },
         ],
       },
+      {
+        path: "/oauth/callback",
+        element: <PageOauthCallback />,
+      }
     ],
   },
   {

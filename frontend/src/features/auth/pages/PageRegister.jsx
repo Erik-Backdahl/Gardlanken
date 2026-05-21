@@ -1,39 +1,39 @@
 import styled from "styled-components";
-import FormRegisterOauth from "../components/FormRegister";
-import Icon from "@/common/components/Icon/Icon";
+import FormRegister from "../components/FormRegister";
+import { useNavigate } from "react-router-dom";
 
-const Wrapper = styled.div`
-  width: 100%;
-  height: 20vw;
+const Page = styled.div`
+  min-height: 100vh;
+  background-color: #3b5240;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  padding: 1rem;
+`;
+
+const BackButton = styled.button`
+  background: none;
+  border: none;
+  color: #f5ede0;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
   align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 1.5rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 20px;
+  background-color: #f5ede0;
+  color: #3b5240;
+  width: fit-content;
 `;
-
-const Panel = styled.section`
-  display: flex;
-  flex-flow: column nowrap;
-  justify-content: center;
-  align-items: left;
-  margin: auto;
-  padding: 5vw;
-  width: 90%;
-  height: 400px;
-  border: 1px solid black;
-`;
-
-// const navigate = useNavigate();
 
 export default function PageRegister() {
+  const navigate = useNavigate();
+
   return (
-    <>
-      <title>Registrera dig</title>
-      <Wrapper>
-        <Icon alt="LOGO" src="" />
-      </Wrapper>
-      <Panel>
-        <FormRegisterOauth />
-      </Panel>
-    </>
+    <Page>
+      <BackButton onClick={() => navigate(-1)}>← Tillbaka</BackButton>
+      <FormRegister />
+    </Page>
   );
 }

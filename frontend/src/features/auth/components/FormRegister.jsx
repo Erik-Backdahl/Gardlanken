@@ -1,145 +1,166 @@
-import styled from "styled-components";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState} from "react";
 import { useNavigate } from "react-router-dom";
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { User, CreditCard, Mail, Lock } from "lucide-react";
+import styled from "styled-components";
 import { registerNewUser } from "../services/authService";
 import { useAuth } from "../hooks/useAuth";
 import { EMAIL_REGEX, PWD_REGEX } from "@/common/types/regex";
+import InputField from "@/common/components/Input/Input";
 
-import Flexbox from "@/common/components/Flexbox/Flexbox";
-import Title from "@/common/components/Headings/Title";
-import Button from "@/common/components/Button/Button";
+const BottomSection = styled.section`
+  width: 80%;
+  margin: 0 auto;
+`;
+const Form = styled.form`
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+`;
+const Title = styled.h1`
+  color: #f5ede0;
+  font-size: 2rem;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  margin-top: 3rem;
+`;
+
+const TermsRow = styled.label`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #f5ede0;
+  font-size: 0.9rem;
+  margin: 0.75rem 0 1.25rem;
+  cursor: pointer;
+
+  a {
+    color: #f5ede0;
+    text-decoration: underline;
+  }
+  input[type="checkbox"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: #f5ede0;
+  }
+`;
+
+const SubmitButton = styled.button`
+  width: 100%;
+  padding: 0.85rem;
+  border-radius: 999px;
+  border: none;
+  background-color: #e8b89a;
+  color: #3b5240;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+`;
+
+const LoginRow = styled.p`
+  text-align: center;
+  color: #f5ede0;
+  margin-top: 1.25rem;
+  font-weight: 600;
+
+  a {
+    color: #f5ede0;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+`;
+
+const ErrorMsg = styled.p`
+  color: #ffaaaa;
+  text-align: center;
+  margin-bottom: 0.5rem;
+  min-height: 1.2em;
+`;
 
 export default function FormRegister() {
-  const { login, isLoggedIn } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
-  const errRef = useRef();
 
   const [email, setEmail] = useState("");
-  const [validEmail, setValidEmail] = useState(false);
-  const [focusEmail, setFocusEmail] = useState(false);
-
   const [pwd, setPwd] = useState("");
+  const [errMsg, setErrMsg] = useState("");
+  
+  const [validEmail, setValidEmail] = useState(false);
   const [validPwd, setValidPwd] = useState(false);
-  const [focusPwd, setFocusPwd] = useState(false);
-
-  const [match, setMatch] = useState("");
-  const [validMatch, setValidMatch] = useState(false);
-  const [focusMatch, setFocusMatch] = useState(false);
-
-  const [ErrMsg, setErrMsg] = useState("");
-
-  const emailRef = useEffect(() => {
-    const result = EMAIL_REGEX.test(email);
-    console.log(`Is input valid? ${result}.`);
-    setValidEmail(result);
+  useEffect(() => {
+    setValidEmail(EMAIL_REGEX.test(email));
   }, [email]);
-
+  
   useEffect(() => {
-    const result = PWD_REGEX.test(pwd);
-    console.log(`Is input valid? ${result}`);
-    setValidPwd(result);
-    const matching = pwd === match;
-    setValidMatch(matching);
-  }, [pwd, match]);
-
-  useEffect(() => {
+    setValidPwd(PWD_REGEX.test(pwd));
     setErrMsg("");
-  }, [pwd, match]);
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    await registerNewUser(email, pwd)
-      .then((token) => {
-        if (!token) {
-          // Set error message.
-          return;
-        }
-        login(token);
-      })
-      .then(() => {
-        navigate("/user/dashboard");
-      });
+  }, [pwd]);
+  
+  async function handleSubmit(e) {
+    e.preventDefault();
+    await registerNewUser(email, pwd).then((token) => {
+      if (!token) return;
+      login(token);
+      navigate("/user/dashboard");
+    });
   }
+  
+  const [termsAccepted, setTermsAccepted] = useState(false);
+
+  const canSubmit = validEmail && validPwd && termsAccepted;
 
   return (
-    <>
-      <p ref={errRef} className={ErrMsg ? "visible" : "hidden"}>
-        {ErrMsg}
-      </p>
-      <Title $align="center">Registrera konto</Title>
-      <form onSubmit={handleSubmit}>
-        <Flexbox $direction="col" $gap="m">
-          <div>
-            <label htmlFor="email" className="flex row">
-              E-postadress:
-              <span className={validEmail || !email ? "collapse" : "visible"}>
-                <CircleAlert size={"1em"} color={"red"} />
-              </span>
-            </label>
-            <input
-              type="email"
-              id="email"
-              autoComplete="off"
-              ref={emailRef}
-              onChange={(e) => setEmail(e.target.value)}
-              onFocus={() => setFocusEmail(true)}
-              onBlur={() => setFocusEmail(false)}
-              aria-invalid={validEmail ? "false" : "true"}
-              required
-              autoFocus
-            />
-          </div>
-          <div>
-            <label htmlFor="pwd" className="flex row">
-              Lösenord:
-              <span className={validPwd || !pwd ? "collapse" : "visible"}>
-                <CircleAlert size={"1em"} color={"red"} />
-              </span>
-            </label>
-            <input
-              type="password"
-              id="pwd"
-              onChange={(e) => setPwd(e.target.value)}
-              onFocus={() => setFocusPwd(true)}
-              onBlur={() => setFocusPwd(false)}
-              aria-invalid={validPwd ? "false" : "true"}
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="match" className="flex row">
-              Bekräfta lösenord:
-              <span className={validMatch && match ? "visible" : "collapse"}>
-                <CircleCheck size={"1em"} color={"green"} />
-              </span>
-              <span className={validMatch || !match ? "collapse" : "visible"}>
-                <CircleAlert size={"1em"} color={"red"} />
-              </span>
-            </label>
-            <input
-              type="password"
-              id="match"
-              onChange={(e) => setMatch(e.target.value)}
-              onFocus={() => setFocusMatch(true)}
-              onBlur={() => setFocusMatch(false)}
-              aria-invalid={validMatch ? "false" : "true"}
-              required
-            />
-          </div>
-          <Flexbox $direction={"row"} $justify={"center"} $gap={"s"}>
-            <Button onClick={() => navigate("/auth")} type={"button"}>
-              Avbryt
-            </Button>
-            <Button
-              $variant={"primary"}
-              disabled={!validEmail || !validPwd || !validMatch ? true : false}
-            >
-              Skapa konto
-            </Button>
-          </Flexbox>
-        </Flexbox>
-      </form>
-    </>
+    <Form onSubmit={handleSubmit}>
+      <Title>Skapa konto</Title>
+      <ErrorMsg>{errMsg}</ErrorMsg>
+      <InputField
+        id="email"
+        label="E-postadress"
+        type="email"
+        icon={<Mail size={20} />}
+        placeholder="E-postadress"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        autoComplete="off"
+        required
+      />
+
+      <InputField
+        id="pwd"
+        label="Lösenord"
+        type="password"
+        icon={<Lock size={20} />}
+        placeholder="Lösenord"
+        value={pwd}
+        onChange={(e) => setPwd(e.target.value)}
+        required
+      />
+      <BottomSection>
+
+        <TermsRow>
+          <input
+            type="checkbox"
+            checked={termsAccepted}
+            onChange={(e) => setTermsAccepted(e.target.checked)}
+          />
+          Jag godkänner <a href="/terms">villkoren</a> för medlemskap
+        </TermsRow>
+
+        <SubmitButton type="submit" disabled={!canSubmit}>
+          Skapa konto
+        </SubmitButton>
+
+        <LoginRow>
+          Har du redan ett konto?{" "}
+          <a onClick={() => navigate("/auth/login")}>Logga in</a>
+        </LoginRow>
+      </BottomSection>
+    </Form>
   );
 }
