@@ -146,6 +146,7 @@ namespace Maaker
             builder.Services.AddScoped<INewUserService, NewUserService>();
             builder.Services.AddScoped<IPictureService, PictureService>();
             builder.Services.AddScoped<IProductService, ProductService>();
+            builder.Services.AddScoped<IRekoRingService, RekoRingService>();
             builder.Services.AddScoped<IProfileService, ProfileService>();
             builder.Services.AddScoped<ITestservices, TestService>();
             builder.Services.AddScoped<Mockdata>();
@@ -226,6 +227,7 @@ namespace Maaker
             CheckoutMapping.ConfigureEndpoints(app);
             PictureMapping.ConfigureEndpoints(app);
             ProductMapping.ConfigureEndpoints(app);
+            RekoRingMapping.ConfigureEndpoints(app);
             ProfileMapping.ConfigureEndpoints(app);
             TestMappings.ConfigureEndpoints(app);
             LocationMapping.ConfigureEndpoints(app);
