@@ -124,7 +124,10 @@ public class AuthenticationMapping
             var roles = await userManager.GetRolesAsync(user);
             var token = tokenService.GenerateToken(user, roles);
 
-            return Results.Redirect($"http://localhost:5173/oauth/callback?token={token}");
+            var corsPath = Environment.GetEnvironmentVariable("Cors_Path")
+               ?? throw new Exception("Cors_Path missing");
+
+            return Results.Redirect($"{corsPath}/oauth/callback?token={token}");
         });
 
         app.MapGet("/test-access", (HttpContext httpContext) =>
