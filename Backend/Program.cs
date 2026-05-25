@@ -37,6 +37,9 @@ namespace Maaker
             var password = Environment.GetEnvironmentVariable("SA_PASSWORD")
                 ?? throw new Exception("SA_PASSWORD missing");
 
+            var corsPath = Environment.GetEnvironmentVariable("Cors_Path")
+                ?? throw new Exception("Cors_Path missing");
+
             var server = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Docker"
                 ? "backend-db"
                 : "localhost";
@@ -52,14 +55,14 @@ namespace Maaker
 
             builder.Services.AddHttpClient("JsonPlaceHolder", clientOptions =>
             {
-                clientOptions.BaseAddress = new Uri("http://localhost:5173");
+                clientOptions.BaseAddress = new Uri(corsPath);
             });
 
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("ReactAppCors", policy =>
                 {
-                    policy.WithOrigins("http://localhost:5173")
+                    policy.WithOrigins(corsPath)
                         .AllowAnyMethod()
                         .AllowAnyHeader()
                         .AllowCredentials();
@@ -224,6 +227,7 @@ namespace Maaker
                 await next();
             });
             app.MapGet("/health", () => Results.Ok());
+            app.MapGet("/metrics", () => Results.Ok());
 
             AuthenticationMapping.ConfigureEndpoints(app);
             CheckoutMapping.ConfigureEndpoints(app);
