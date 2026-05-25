@@ -13,7 +13,7 @@ export default function PageReko() {
   // 'useEffect' will run each time user navigates to this page.
   useEffect(() => {
     getProductsByFilter({
-      rekoRingId: "627c75f6-d3b6-4c47-8b88-e73b252b6986", //627c75f6-d3b6-4c47-8b88-e73b252b6986
+      rekoRingId: rekoId, //627c75f6-d3b6-4c47-8b88-e73b252b6986
       ownerId: null,
       categories: null,
       minPriceSek: null,
@@ -28,7 +28,7 @@ export default function PageReko() {
     // Create functions to sort 'products' by categories and then
     // dynamically give them to different <CardGrid />
     //   If there's not products in a category, that <CardGrid /> should be hidden
-  }, []);
+  }, [rekoId]);
 
   return (
     <>

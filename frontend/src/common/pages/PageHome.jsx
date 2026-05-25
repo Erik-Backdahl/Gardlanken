@@ -3,9 +3,10 @@ import Hero from "../components/Hero/Hero";
 import { Wrapper } from "../components/Wrapper";
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 export default function PageHome() {
-
+  const navigate = useNavigate();
   const [rekoRing, setRekoRing] = useState();
   const [loading, setLoading] = useState(true);
   const [amount, setAmount] = useState(10);
@@ -92,7 +93,7 @@ return (
           overflowWrap: "break-word",
         }}
       >
-        Hitta ditt nästa REKO-ring
+        Hitta din nästa REKO-ring
    </Wrapper>
 
       <Wrapper
@@ -100,10 +101,10 @@ return (
         $maxWidth={"100%"}
         $margin={"0 auto"}
       >
-        <SearchBar
-          placeholder="Välj kommun"
-          onSearch={(text) => console.log(text)}
-          variant={"event"}
+       <SearchBar
+          placeholder="Address eller stad"
+          onSearch={(text) => navigate(`/search-reko-ring?address=${encodeURIComponent(text)}`)}
+          showIcon={false}
         />
           </Wrapper>
     </Wrapper>

@@ -35,6 +35,10 @@ const routes = createBrowserRouter([
         children: [{}],
       },
       {
+        path: "/search-reko-ring",
+        element: <Page.RekoSearch />
+      },
+      {
         path: "/produkt/:productId",
         element: <PageProduct />,
       },
