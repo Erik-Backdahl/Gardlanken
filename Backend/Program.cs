@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Prometheus;
 using Scalar.AspNetCore;
 
 namespace Maaker
@@ -40,9 +41,8 @@ namespace Maaker
             var corsPath = Environment.GetEnvironmentVariable("Cors_Path")
                 ?? throw new Exception("Cors_Path missing");
 
-            var server = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Docker"
-                ? "backend-db"
-                : "localhost";
+            var server = Environment.GetEnvironmentVariable("DB_HOST") ?? "localhost";
+
 
             var connectionString = $"Server={server},1433;Database=MaakerDb;User Id=sa;Password={password};TrustServerCertificate=True;";
 
@@ -213,11 +213,13 @@ namespace Maaker
 
             app.UseRouting();
 
+            app.UseHttpMetrics();
+            app.UseMetricServer();
+
             app.UseCors("ReactAppCors");
             app.UseHttpsRedirection();
             app.UseAuthentication();
             app.UseAuthorization();
-
 
             app.Use(async (httpContext, next) =>
             {
@@ -227,7 +229,8 @@ namespace Maaker
                 await next();
             });
             app.MapGet("/health", () => Results.Ok());
-            app.MapGet("/metrics", () => Results.Ok());
+
+            
 
             AuthenticationMapping.ConfigureEndpoints(app);
             CheckoutMapping.ConfigureEndpoints(app);
