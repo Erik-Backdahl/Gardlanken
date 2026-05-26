@@ -1,0 +1,43 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: maaker-ingress-frontend-${CI_COMMIT_REF_SLUG}
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.middlewares: doe25-group-11-maaker-auth@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: ${FRONTEND_HOST}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: maaker-frontend-${CI_COMMIT_REF_SLUG}
+                port:
+                  number: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: maaker-ingress-backend-${CI_COMMIT_REF_SLUG}
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: ${BACKEND_HOST}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: maaker-backend-${CI_COMMIT_REF_SLUG}
+                port:
+                  number: 5000
+

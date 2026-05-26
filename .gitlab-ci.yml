@@ -1,10 +1,28 @@
-# Maaker CI/CD Pipeline
+# Maaker CI/CD Pipeline (Kubernetes)
 
 stages:
   - build
   - test
   - deploy
   - cleanup
+
+variables:
+  SECRET_DETECTION_ENABLED: 'true'
+  NAMESPACE: "doe25-group-11"
+  FRONTEND_HOST: "$CI_COMMIT_REF_SLUG-maaker.cc.k3s.chas-lab.dev"
+  BACKEND_HOST: "api-$CI_COMMIT_REF_SLUG-maaker.cc.k3s.chas-lab.dev"
+
+# Undvik dubbla pipelines (branch + MR) när en MR är öppen
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+include:
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
 
 
 docker-build-backend:
@@ -24,8 +42,8 @@ docker-build-backend:
         --cache-from $CI_REGISTRY_IMAGE/backend:latest \
         ./Backend
   rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-    - if: $CI_COMMIT_REF_NAME =~ /\//
 
 docker-build-frontend:
   stage: build
@@ -42,77 +60,63 @@ docker-build-frontend:
       docker buildx build --push \
         -t $CI_REGISTRY_IMAGE/frontend:$image_tag \
         --cache-from $CI_REGISTRY_IMAGE/frontend:latest \
-        --build-arg VITE_API_URL=$VITE_API_URL \
+        --build-arg VITE_API_URL=https://$BACKEND_HOST \
         ./frontend
   rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-    - if: $CI_COMMIT_REF_NAME =~ /\//
+
+# Bygger utils-imagen (kubectl + envsubst + bash) som deploy-stegen använder
+build-utils:
+  stage: build
+  image: docker:29
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - docker buildx build --push -t $CI_REGISTRY_IMAGE/utils:latest -f scripts/Dockerfile-utils scripts/
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
 
 
 sast:
   stage: test
 
-include:
-  - template: Security/SAST.gitlab-ci.yml
-  - template: Security/Secret-Detection.gitlab-ci.yml
-
-variables:
-  SECRET_DETECTION_ENABLED: 'true'
-
-
-
-
 
 deploy_review:
-    stage: deploy
-    image: alpine:3.19
-    before_script:
-      - apk add --no-cache curl jq gettext bash
-    environment:
-      name: review/$CI_COMMIT_REF_SLUG
-      url: https://$CI_PROJECT_NAMESPACE_SLUG-$CI_PROJECT_NAME-review-$CI_COMMIT_REF_SLUG.doe25.swarm.chas-lab.dev
-      on_stop: stop_review
-    script:
-      - export STACK_SUFFIX="review"
-      - bash deploy.sh
-    rules:
-      - if: $CI_MERGE_REQUEST_ID
-      - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-        when: never
+  stage: deploy
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  environment:
+    name: review/$CI_COMMIT_REF_SLUG
+    url: https://$FRONTEND_HOST
+    on_stop: stop_review
+  script:
+    - bash scripts/deploy-k8s.sh
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 
 deploy_production:
-    stage: deploy
-    image: alpine:3.19
-    before_script:
-      - apk add --no-cache curl jq gettext bash
-    environment:
-      name: production
-      url: https://$CI_PROJECT_NAMESPACE_SLUG-$CI_PROJECT_NAME-production-$CI_COMMIT_REF_SLUG.doe25.swarm.chas-lab.dev
-    script:
-        - export STACK_SUFFIX="production"
-        - bash deploy.sh
-    rules:
-      - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-        when: manual
+  stage: deploy
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  environment:
+    name: production
+    url: https://$FRONTEND_HOST
+  script:
+    - bash scripts/deploy-k8s.sh
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
 
 
 stop_review:
-    stage: cleanup
-    image: alpine:3.19
-    before_script:
-      - apk add --no-cache curl jq gettext bash
-    environment:
-      name: review/$CI_COMMIT_REF_SLUG
-      action: stop
-    script:
-      - bash delete-stack.sh
-    allow_failure: true
-    rules:
-      - if: $CI_MERGE_REQUEST_ID
-        when: manual
-      - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-        when: never
-
-
-
+  stage: cleanup
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  environment:
+    name: review/$CI_COMMIT_REF_SLUG
+    action: stop
+  script:
+    - bash scripts/delete-k8s.sh
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
