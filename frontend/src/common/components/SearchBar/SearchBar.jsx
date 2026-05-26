@@ -4,6 +4,7 @@ const SearchBar = ({
   onSearch,
   placeholder = "Sök...",
   variant = "default",
+  showIcon = true,
 }) => {
   const [value, setValue] = useState("");
 
@@ -56,17 +57,19 @@ const SearchBar = ({
   }}
   />
 
+  {showIcon && (
   <span
     style={{
-    position: "absolute",
-    right: "16px",
-    fontSize: "12px",
-    pointerEvents: "none",
-    color: "#666",
-  }}
->
-  {variant === "event" ? "▼" : "🔍"}
-</span>
+      position: "absolute",
+      right: "16px",
+      fontSize: "12px",
+      pointerEvents: "none",
+      color: "#666",
+    }}
+  >
+    {variant === "event" ? "▼" : "🔍"}
+  </span>
+)}
 
   {value && (
     <button
