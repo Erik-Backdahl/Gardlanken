@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: maaker-frontend-${CI_COMMIT_REF_SLUG}
+  labels:
+    app: maaker-frontend-${CI_COMMIT_REF_SLUG}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: maaker-frontend-${CI_COMMIT_REF_SLUG}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: maaker-frontend-${CI_COMMIT_REF_SLUG}
+    spec:
+      imagePullSecrets:
+        - name: maaker-registry
+      containers:
+        - name: frontend
+          image: ${CI_REGISTRY_IMAGE}/frontend:${image_tag}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: maaker-nginx-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: maaker-frontend-${CI_COMMIT_REF_SLUG}
+  labels:
+    app: maaker-frontend-${CI_COMMIT_REF_SLUG}
+spec:
+  selector:
+    app: maaker-frontend-${CI_COMMIT_REF_SLUG}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
