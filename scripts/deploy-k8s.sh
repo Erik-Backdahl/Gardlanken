@@ -53,9 +53,14 @@ envsubst '${CI_COMMIT_REF_SLUG} ${CI_REGISTRY_IMAGE} ${image_tag}' \
 kubectl rollout restart deployment/maaker-frontend-"$CI_COMMIT_REF_SLUG" -n "$NAMESPACE"
 kubectl rollout status deployment/maaker-frontend-"$CI_COMMIT_REF_SLUG" -n "$NAMESPACE" --timeout=8m
 
-# Ingress (per-branch)
-envsubst '${CI_COMMIT_REF_SLUG} ${FRONTEND_HOST} ${BACKEND_HOST}' \
-  < k8s/80-ingress.yml | kubectl apply -n "$NAMESPACE" -f -
+# Ingress (per-branch) — basic-auth bara på review, inte prod
+if [[ "$CI_COMMIT_REF_NAME" == "$CI_DEFAULT_BRANCH" ]]; then
+  envsubst '${CI_COMMIT_REF_SLUG} ${FRONTEND_HOST} ${BACKEND_HOST}' \
+    < k8s/80-ingress.yml | sed '/maaker-auth/d' | kubectl apply -n "$NAMESPACE" -f -
+else
+  envsubst '${CI_COMMIT_REF_SLUG} ${FRONTEND_HOST} ${BACKEND_HOST}' \
+    < k8s/80-ingress.yml | kubectl apply -n "$NAMESPACE" -f -
+fi
 
 # Monitoring deployas bara för production (main)
 if [[ "$CI_COMMIT_REF_NAME" == "$CI_DEFAULT_BRANCH" ]]; then
