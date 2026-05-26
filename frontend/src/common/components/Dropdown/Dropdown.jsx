@@ -5,6 +5,7 @@ import HeaderButton from "../Button/HeaderButton";
 
 const Container = styled.div`
   position: relative;
+  color: var(--color-white);
 `;
 
 const Content = styled.div`

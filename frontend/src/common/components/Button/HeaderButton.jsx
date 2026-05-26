@@ -14,6 +14,7 @@ const Btn = styled.button`
   min-width: var(--header-height);
   height: var(--header-height);
   width: 100%;
+  color: var(--color-text-alt);
 
   &:hover {
     background-color: var(--color-hover);

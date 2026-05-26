@@ -14,8 +14,9 @@ const NavList = styled.ul`
   height: 100%;
 `;
 const NavItem = styled.li`
-  color: var(--color-text);
+  color: var(--color-white);
 `;
+
 
 export default function Navigation() {
   const navigate = useNavigate();
@@ -26,13 +27,13 @@ export default function Navigation() {
       <NavList>
         <NavItem>
           <Button>
-            <Search size={24} /> Sök
+            <Search size={24} color="white" /> Sök
           </Button>
         </NavItem>
         <NavItem>
           {!isLoggedIn ? (
             <Button onClick={() => navigate("/auth")}>
-              <CircleUserRound size={24} />
+              <CircleUserRound size={24} color="white"/>
               Logga in
             </Button>
           ) : (
@@ -62,7 +63,7 @@ export default function Navigation() {
 
         <NavItem>
           <Button onClick={() => navigate("/")}>
-            <ShoppingBasket size={24} /> Checkout
+            <ShoppingBasket size={24} color="white"/> Checkout
           </Button>
         </NavItem>
       </NavList>

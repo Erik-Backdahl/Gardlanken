@@ -22,8 +22,7 @@ const GlobalStyle = createGlobalStyle`
   }
   body {
     padding-top: var(--header-height);
-    font-family: var(--font-text);
-    color: var(--color-text);
+    font-family: var(--font-text);  
   }
 
   /* The following CSS selectors affects <NavLink/> components */
