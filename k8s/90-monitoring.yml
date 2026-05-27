@@ -48,12 +48,13 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: maaker-dashboard
+  namespace: doe-group-11
   labels:
     grafana_dashboard: "1"
 data:
   maaker.json: |
     {
-      "title": "Maaker",
+      "title": "Maaker (doe25-group-11)",
       "uid": "maaker-doe25-group-11",
       "schemaVersion": 39,
       "time": { "from": "now-1h", "to": "now" },
