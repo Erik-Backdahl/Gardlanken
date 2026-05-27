@@ -1,17 +1,8 @@
-# REKO-plattformen
+# Gårdslänken: en plattform för REKO-ringar
 
-Ett skolprojekt där vi försöker bygga en bättre lösning för REKO-ringar.
+Vi gör det enkelt att handla närproducerat!
 
-## Idén
+REKO (“Rejäl konsumtion”) är ett befintligt koncept där lokala livsmedelsproducenter, som bönder, säljer direkt till kunder vid förutbestämda tidpunkter och platser. I dagsläget administreras de flesta av Sveriges REKO-ringar med Facebookgrupper. Vår produkt erbjuder en bättre lösning.
 
-REKO-ringar används för att köpa och sälja närproducerad mat. Idag sköts allt via Facebook – producenter annonserar, folk beställer i kommentarer och betalar via Swish. Det funkar men är ganska klumpigt.
+Med Gårdslänken kan producenter ansluta sig till REKO-ringar, annonsera sina varor och ta emot beställningar. Kunder kan hitta producenter och REKO-ringar nära dem, söka på varor och lägga beställningar.
 
-Vi vill bygga en egen plattform för det här. Tanken är att producenter ska kunna annonsera och ta emot beställningar, och att konsumenter ska kunna hitta ringar nära dem och beställa. Betalning ska också finnas inbyggt.
-
-## Status
-
-Sprint 1 börjar 2026-03-25. Mycket är inte planerat än.
-
-## Övrigt
-
-Mer info tillkommer.
