@@ -50,15 +50,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: maaker-dashboard
-<<<<<<< HEAD
-<<<<<<< HEAD
   namespace: doe25-group-11
-=======
-  namespace: doe-group-11
->>>>>>> fb577f7 (fix: lägg till namespace i Grafana dashboard ConfigMap)
-=======
-  namespace: doe25-group-11
->>>>>>> a5c8ebf (fix: syntax aderar namespaces)
   labels:
     grafana_dashboard: "1"
 data:
