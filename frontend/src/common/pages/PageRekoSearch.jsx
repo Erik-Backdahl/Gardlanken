@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import styled, { keyframes } from "styled-components";
+import { BASE_URL } from "../types/endpointUrl";
 
 function formatDistance(meters) {
   if (meters < 1000) return `${Math.round(meters)} m`;
@@ -372,7 +373,7 @@ export default function PageRekoSearch() {
     setStatus("loading");
     try {
       const res = await fetch(
-        `http://localhost:5000/find-nearby-reko?address=${encodeURIComponent(query)}`
+        `${BASE_URL}/find-nearby-reko?address=${encodeURIComponent(query)}`
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
