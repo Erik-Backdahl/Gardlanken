@@ -50,6 +50,7 @@ kubectl rollout status deployment/maaker-backend-"$CI_COMMIT_REF_SLUG" -n "$NAME
 # Frontend (per-branch) + vänta
 envsubst '${CI_COMMIT_REF_SLUG} ${CI_REGISTRY_IMAGE} ${image_tag}' \
   < k8s/Frontend/60-deploy-frontend.yml | kubectl apply -n "$NAMESPACE" -f -
+sleep 2  
 kubectl rollout restart deployment/maaker-frontend-"$CI_COMMIT_REF_SLUG" -n "$NAMESPACE"
 kubectl rollout status deployment/maaker-frontend-"$CI_COMMIT_REF_SLUG" -n "$NAMESPACE" --timeout=8m
 
