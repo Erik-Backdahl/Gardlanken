@@ -121,9 +121,16 @@
 
 .dark {
   /*Used for colouring dark mode. */
-  --color-primary: #355d35;
-  --color-accent: #78bc81;
+  --color-primary: #2C412F;
+  --color-primary-dark: #263829;
+  --color-primary-light: #2F3931;
+  --color-primary-muted: #56785C;
+  --color-accent: #5C4637;
+  --color-surface: #455B44;
+  --color-surface-alt: #5E7366;
 
+  --color-text-dark: #FFF9EF;
+  --color-text-light: #FFF9EF;
   --color-text: #ffffff;
   --color-text-alt: #000000;
   --color-hover: rgba(255, 255, 255, 0.25);

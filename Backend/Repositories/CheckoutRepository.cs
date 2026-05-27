@@ -45,7 +45,7 @@ namespace Backend.Repositories
 
             if (checkoutItem != null)
             {
-                checkoutItem.Quantity += quantity;
+                checkoutItem.Quantity = quantity;
             }
             else
             {

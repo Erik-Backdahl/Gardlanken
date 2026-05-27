@@ -1,7 +1,3 @@
-using System.Security.Claims;
-using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Azure.Core;
 using Azure.Messaging;
 using Backend.EndpointMappings;
@@ -19,6 +15,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Prometheus;
 using Scalar.AspNetCore;
+using System.Security.Claims;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Maaker
 {
@@ -211,13 +211,24 @@ namespace Maaker
                 }); */
             }
 
+            app.UseHttpsRedirection();
             app.UseRouting();
 
             app.UseHttpMetrics();
             app.UseMetricServer();
 
             app.UseCors("ReactAppCors");
-            app.UseHttpsRedirection();
+            app.Use(async (httpContext, next) =>
+            {
+                var authHeader = httpContext.Request.Headers["Authorization"].ToString();
+                Console.WriteLine(authHeader);
+                Console.WriteLine("///////////////////////////////////////////////////////");
+                Console.WriteLine("PATH: " + httpContext.Request.Path);
+                Console.WriteLine("connected \t\t" + DateTime.Now + "\t");
+                Console.WriteLine("Auth header: " + httpContext.Request.Headers["Authorization"]);
+                Console.WriteLine("IsAuthenticated: " + httpContext.User.Identity?.IsAuthenticated);
+                await next();
+            });
             app.UseAuthentication();
             app.UseAuthorization();
 
@@ -230,7 +241,7 @@ namespace Maaker
             });
             app.MapGet("/health", () => Results.Ok());
 
-            
+
 
             AuthenticationMapping.ConfigureEndpoints(app);
             CheckoutMapping.ConfigureEndpoints(app);

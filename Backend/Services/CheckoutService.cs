@@ -22,24 +22,34 @@ namespace Backend.Services
                 throw new ArgumentException("UserGuid is required.");
 
             var checkout = await checkoutRepository.GetCheckoutAsync(userGuid);
+
             if (checkout == null)
             {
                 checkout = await checkoutRepository.CreateCheckoutAsync(userGuid);
+                return new CheckoutDTO
+                {
+                    CheckoutGuid = checkout.CheckoutGuid,
+                    UserGuid = checkout.UserGuid,
+                    Items = null
+                };
+            }
+            else
+            {
+                return new CheckoutDTO
+                {
+                    CheckoutGuid = checkout.CheckoutGuid,
+                    UserGuid = checkout.UserGuid,
+                    Items = checkout.Items.Select(item => new CheckoutItemDTO
+                    {
+                        CheckoutGuid = item.CheckoutGuid,
+                        ProductGuid = item.ProductGuid,
+                        Quantity = item.Quantity,
+                        Title = item.Product?.Title,
+                        PriceSek = item.Product?.PriceSek ?? 0
+                    }).ToList()
+                };
             }
 
-            return new CheckoutDTO
-            {
-                CheckoutGuid = checkout.CheckoutGuid,
-                UserGuid = checkout.UserGuid,
-                Items = checkout.Items.Select(item => new CheckoutItemDTO
-                {
-                    CheckoutGuid = item.CheckoutGuid,
-                    ProductGuid = item.ProductGuid,
-                    Quantity = item.Quantity,
-                    Title = item.Product?.Title,
-                    PriceSek = item.Product?.PriceSek ?? 0
-                }).ToList()
-            };
         }
 
         public async Task<CheckoutItemDTO> AddProductAsync(string userGuid, string productGuid, int quantity)
@@ -52,7 +62,12 @@ namespace Backend.Services
             var product = await productRepository.GetProductInfo(productGuid);
             if (product == null)
                 throw new KeyNotFoundException($"Product {productGuid} not found.");
-            if (!product.InStock || product.Quantity < quantity)
+
+            var checkout = await checkoutRepository.GetCheckoutAsync(userGuid);
+            var existingItem = checkout.Items.FirstOrDefault(i => i.ProductGuid == productGuid);
+            var currentQuantity = existingItem?.Quantity ?? 0;
+
+            if (quantity > currentQuantity && (!product.InStock || product.Quantity < quantity))
                 throw new InvalidOperationException("Product is not available in sufficient quantity.");
 
             var item = await checkoutRepository.AddProductAsync(userGuid, productGuid, quantity);
