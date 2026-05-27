@@ -57,7 +57,9 @@ namespace Backend.Repositories
                 {
                     OwnerGuid = product.OwnerNavigation.UserGuid,
                     OwnerName = product.OwnerNavigation.DisplayName,
-                    PathToProfilePicture = product.OwnerNavigation.PathToProfilePicture
+                    PathToProfilePicture = product.OwnerNavigation.PathToProfilePicture,
+                    IntroText =
+                    product.OwnerNavigation.IntroText
                 },
                 ImagePath = product.PathToDisplayImage,
                 Note = product.Note,
