@@ -14,6 +14,7 @@ import PageAuth from "@/features/auth/pages/PageAuth";
 import PageRedirect from "@/features/auth/pages/PageRedirect";
 import PageProduct from "@/features/product/pages/PageProduct";
 import PageOauthCallback from "@/features/auth/pages/PageOauthCallback";
+import PageCheckout from "@/features/checkout/pages/PageCheckout";
 
 const routes = createBrowserRouter([
   {
@@ -54,6 +55,15 @@ const routes = createBrowserRouter([
       {
         path: "/producent/:producerId",
         element: <Page.Producer />,
+      },
+      {
+        path: "/varukorg",
+        element: <ProtectedRoutes />,
+        children: [
+          {
+            index: true,
+            element: <PageCheckout />,
+          }],
       },
       {
         path: "/user",

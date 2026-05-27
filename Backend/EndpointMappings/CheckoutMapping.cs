@@ -1,4 +1,5 @@
 using Backend.Services.IServices;
+using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
 namespace Backend.EndpointMappings
@@ -14,7 +15,7 @@ namespace Backend.EndpointMappings
 
                 var checkout = await checkoutService.GetOrCreateCheckoutAsync(userGuid);
                 return Results.Ok(checkout);
-            }).RequireAuthorization();
+            });//.RequireAuthorization();
 
             app.MapPost("/checkout/items", async (HttpContext context, ICheckoutService checkoutService, string productGuid, int quantity) =>
             {
@@ -31,7 +32,7 @@ namespace Backend.EndpointMappings
                 catch (InvalidOperationException e) { return Results.Conflict(e.Message); }
             }).RequireAuthorization();
 
-            app.MapDelete("/checkout/items/{productGuid}", async (HttpContext context, ICheckoutService checkoutService, string productGuid) =>
+            app.MapDelete("/checkout/items", async (HttpContext context, ICheckoutService checkoutService, string productGuid) =>
             {
                 var userGuid = GetUserGuid(context);
                 if (userGuid == null) return Results.Unauthorized();

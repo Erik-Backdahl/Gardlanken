@@ -62,8 +62,8 @@ export default function Navigation() {
         </NavItem>
 
         <NavItem>
-          <Button onClick={() => navigate("/")}>
-            <ShoppingBasket size={24} color="white"/> Checkout
+          <Button onClick={() => navigate("/varukorg")}>
+            <ShoppingBasket size={24} color="white"/> Varukorg
           </Button>
         </NavItem>
       </NavList>
